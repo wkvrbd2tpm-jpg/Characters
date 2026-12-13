@@ -130,8 +130,12 @@
         const t = meta.title.trim();
         if (t && t.toLowerCase() !== link.label.toLowerCase() && t.length >= 4) titleEl.textContent = t;
       }
-      const thumb = safeUrl(meta?.image || "") || safeUrl(meta?.screenshot || "")
-        || "https://s0.wordpress.com/mshots/v1/" + encodeURIComponent(link.href) + "?w=800";
+      const rawImage = safeUrl(meta?.image || "");
+      const isGenericImage = /(?:og[-_]?image|default[-_]?(?:image|thumb)|placeholder)/i.test(rawImage);
+      const individualImage = rawImage && !isGenericImage ? rawImage : "";
+      const thumb = individualImage || safeUrl(meta?.screenshot || "")
+        || (mainImg ? "" : "https://s0.wordpress.com/mshots/v1/" + encodeURIComponent(link.href) + "?w=800");
+      if (!thumb) return;
       const probe = new Image();
       probe.onload = () => {
         if (mainImg) {

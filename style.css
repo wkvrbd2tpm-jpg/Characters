@@ -1412,3 +1412,14 @@ body.admin .list { align-items: start; }
   .hero h1 { font-size: 9.2vw; }
   .hero-sub h1 { font-size: 8.7vw; }
 }
+
+/* キャラクターアイコンは正方形（1:1）で表示 */
+.card .thumb,
+.acard img,
+.acard .aimg-empty {
+  aspect-ratio: 1 / 1;
+}
+.modal .thumbs button {
+  width: 56px;
+  height: 56px;
+}

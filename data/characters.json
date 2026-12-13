@@ -13,7 +13,7 @@
       "notes": "",
       "mainPrompt": "boy, 18year old, tall, slender athletic build, short dark brown hair, curtained hair, white streaks, fluffy dog ears, 2::one ear folded,:: Thick eyebrows, brown eyes, fang, fluffy dog tail, -5::human ears,::",
       "outfitPrompt": "Red hoodie, cargo pants, sneakers",
-      "bodyPrompt": "inverted nipples,pink penis,",
+      "bodyPrompt": "inverted nipples,",
       "intro": "",
       "plotUrls": {
         "zeta": "",
@@ -27,11 +27,10 @@
       },
       "showInIndex": false,
       "tags": [
-        "代理",
-        "プロット"
+        "代理"
       ],
       "images": [
-        "images/char8-mwcg50d00.webp"
+        "images/char8-mxlq5q0c0.webp"
       ]
     },
     {

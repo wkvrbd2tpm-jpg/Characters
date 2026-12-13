@@ -921,7 +921,28 @@
     r18Refreshing = false;
   }
 
+  function parseR18Tags(value) {
+    const raw = Array.isArray(value) ? value : String(value || "").split(/[,、\s]+/);
+    return [...new Set(raw.map((tag) => String(tag).trim().replace(/^#/, "")).filter(Boolean))];
+  }
+  function renderR18TagSuggestions() {
+    const box = $("#r18-tag-suggestions");
+    if (!box) return;
+    const tags = [...new Set((data.r18Gallery || []).flatMap((item) => parseR18Tags(item.tags)))].sort((a, b) => a.localeCompare(b, "ja"));
+    box.replaceChildren(...tags.map((tag) => {
+      const btn = el("button", { class: "r18-tag-btn", type: "button" }, "#" + tag);
+      btn.addEventListener("click", () => {
+        const input = $("#r18-tags");
+        const current = parseR18Tags(input.value);
+        input.value = (current.includes(tag) ? current.filter((x) => x !== tag) : [...current, tag]).join(" ");
+        input.focus();
+      });
+      return btn;
+    }));
+  }
+
   function renderR18() {
+    renderR18TagSuggestions();
     const box = $("#r18-admin-list");
     const items = data.r18Gallery || [];
     if (!items.length) {
@@ -944,6 +965,7 @@
         el("div", { class: "r18-admin-meta" },
           el("strong", {}, item.title || "無題"),
           item.caption ? el("small", {}, item.caption) : null,
+          parseR18Tags(item.tags).length ? el("small", { class: "r18-admin-tags" }, parseR18Tags(item.tags).map((tag) => "#" + tag).join(" ")) : null,
           el("div", { class: "r18-admin-actions" }, editBtn, deleteBtn),
           el("div", { class: "r18-admin-order" }, upBtn, downBtn)
         )
@@ -997,6 +1019,7 @@
     r18CurrentImage = item.image || "";
     $("#r18-title").value = item.title || "";
     $("#r18-caption").value = item.caption || "";
+    $("#r18-tags").value = parseR18Tags(item.tags).join(" ");
     $("#r18-files").value = "";
     clearR18Selected();
     $("#r18-form-title").textContent = "「" + (item.title || "無題") + "」を編集";
@@ -1047,6 +1070,7 @@
     const btn = $("#r18-save");
     const title = $("#r18-title").value.trim();
     const caption = $("#r18-caption").value.trim();
+    const tags = parseR18Tags($("#r18-tags").value);
     if (editingR18Id && r18SelectedFiles.length > 1) {
       setStatus("#r18-status", "編集のときは、差し替える画像を1枚だけ選んでください。", true);
       return;
@@ -1071,14 +1095,14 @@
           oldImage = image;
           image = path;
         }
-        next.r18Gallery[idx] = { ...next.r18Gallery[idx], title, caption, image };
+        next.r18Gallery[idx] = { ...next.r18Gallery[idx], title, caption, tags, image };
       } else {
         for (let i = 0; i < r18SelectedFiles.length; i++) {
           setStatus("#r18-status", `画像をアップロード中… (${i + 1}/${r18SelectedFiles.length})`);
           const id = "r" + Date.now().toString(36) + i.toString(36) + Math.random().toString(36).slice(2, 7);
           const path = `images/r18-${id}.webp`;
           await putImage(path, await toWebp(r18SelectedFiles[i].file, 1600, 0.8));
-          next.r18Gallery.push({ id, title, caption, image: path, createdAt: new Date().toISOString() });
+          next.r18Gallery.push({ id, title, caption, tags, image: path, createdAt: new Date().toISOString() });
         }
       }
       setStatus("#r18-status", "保存中…");

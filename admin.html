@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;700;800&family=Zen+Kaku+Gothic+New:wght@400;700&family=DotGothic16&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261213k">
+<link rel="stylesheet" href="style.css?v=20261213l">
 </head>
 <body class="admin">
 <div class="wrap admin-wrap">
@@ -215,6 +215,12 @@
       <div class="field"><label for="r18-title">タイトル（任意）</label><input type="text" id="r18-title" placeholder="例：○○と△△"></div>
       <div class="field"><label for="r18-caption">説明（任意）</label><textarea id="r18-caption" placeholder="キャラ名や場面のメモ"></textarea></div>
       <div class="field">
+        <label for="r18-tags">タグ（任意）</label>
+        <input type="text" id="r18-tags" placeholder="例：モモ うちよそ" autocomplete="off">
+        <p class="note">スペースや「、」で区切って複数付けられます。ギャラリーでタグを選ぶと、その画像だけ表示されます。</p>
+        <div class="r18-tag-suggestions" id="r18-tag-suggestions" aria-label="使ったことのあるタグ"></div>
+      </div>
+      <div class="field">
         <span class="lbl">いまの画像</span>
         <div class="imgs" id="r18-cur-img"></div>
       </div>
@@ -250,7 +256,7 @@
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <script src="icon-adjust.js?v=20261213b"></script>
-<script src="admin.js?v=20261213h"></script>
+<script src="admin.js?v=20261213i"></script>
 <button id="to-top" type="button" aria-label="一番上に戻る">↑</button>
 </body>
 </html>

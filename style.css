@@ -1689,3 +1689,25 @@ body.admin:not([data-admin-page="list"]) .order-bar { display: none !important; 
   white-space: nowrap;
 }
 .admin-nav button[data-page="site"] { grid-column: span 2; }
+
+/* R18ギャラリー：タグ絞り込み */
+.r18-tag-filter { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 8px; }
+.r18-tag-filter[hidden] { display: none !important; }
+.r18-tag-btn {
+  min-height: 42px;
+  padding: 8px 15px;
+  border: 1px solid var(--gold-line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.r18-tag-btn[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.r18-card-tags { display: block; margin-top: 5px; color: var(--muted); font-size: .86rem; overflow-wrap: anywhere; }
+.r18-viewer-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; margin: 8px 0; }
+.r18-viewer-tags:empty { display: none; }
+.r18-admin-tags { display: block; margin-top: 4px; color: var(--muted); overflow-wrap: anywhere; }
+.r18-tag-suggestions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
+.r18-tag-suggestions:empty { display: none; }

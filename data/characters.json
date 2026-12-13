@@ -11,15 +11,21 @@
       "role": "受け",
       "summary": "",
       "notes": "",
-      "mainPrompt": "boy,18- year old,tall,slender athletic build,short dark brown hair,center-parted hair,white streaks,Thick eyebrows,brown almond eyes,fang,handsome,male focus,broad shoulders,",
+      "mainPrompt": "boy, 18year old, tall, slender athletic build, short dark brown hair, curtained hair, white streaks, fluffy dog ears, 2::one ear folded,:: Thick eyebrows, brown eyes, fang, fluffy dog tail, -5::human ears,::",
       "outfitPrompt": "Red hoodie, cargo pants, sneakers",
       "bodyPrompt": "inverted nipples,pink penis,",
       "intro": "",
       "plotUrls": {
-        "zeta": "https://zeta-ai.io/ja/plots/68187104-a704-44f1-8356-d03c23c0e6cf/profile?share_id=w7f9ma3zv",
+        "zeta": "",
         "chacha": "",
         "moox": ""
       },
+      "plotTitles": {
+        "zeta": "",
+        "chacha": "",
+        "moox": ""
+      },
+      "showInIndex": false,
       "tags": [
         "代理",
         "プロット"

@@ -535,12 +535,26 @@
         "chacha": "",
         "moox": ""
       },
+      "plotTitles": {
+        "zeta": "",
+        "chacha": "",
+        "moox": ""
+      },
+      "showInIndex": false,
       "tags": [
         "代理",
-        "プロット",
         "獣人",
         "ショタ"
       ],
+      "iconAdjust": {
+        "x": 0,
+        "y": 0,
+        "zoom": 100,
+        "brightness": 100,
+        "saturation": 100,
+        "warmth": 0,
+        "hue": 0
+      },
       "images": [
         "images/cmwcits3x-aligned-20261213.webp",
         "images/cmwcits3x-mwcits3x0.webp"

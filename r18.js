@@ -1,6 +1,6 @@
 (() => {
   const $ = (s) => document.querySelector(s);
-  const PASS_HASH = "7530faf204646cadcb55430dec33d3ea6cf2dfa7c83df185a376c03876efe086";
+  const PASS_HASH = "5d05de7ba54bc032b06a0152742d22e2c42a80c287dabc45e301d688418cbef8";
   const SESSION_KEY = "suzuki-r18-unlocked-v1";
   let items = [];
   let current = 0;

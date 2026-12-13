@@ -814,6 +814,49 @@
       "images": [
         "images/cmxlw52ml-mxlw9dkm0.webp"
       ]
+    },
+    {
+      "id": "cmxlwc100",
+      "name": "ふく",
+      "reading": "",
+      "age": "12歳",
+      "height": "120cm",
+      "imageCv": "",
+      "birthday": "",
+      "role": "受け",
+      "summary": "",
+      "notes": "",
+      "mainPrompt": "",
+      "outfitPrompt": "",
+      "bodyPrompt": "",
+      "intro": "",
+      "plotUrls": {
+        "zeta": "",
+        "chacha": "",
+        "moox": ""
+      },
+      "plotTitles": {
+        "zeta": "",
+        "chacha": "",
+        "moox": ""
+      },
+      "showInIndex": false,
+      "tags": [
+        "ショタ",
+        "獣人"
+      ],
+      "iconAdjust": {
+        "x": 0,
+        "y": 0,
+        "zoom": 100,
+        "brightness": 100,
+        "saturation": 100,
+        "warmth": 0,
+        "hue": 0
+      },
+      "images": [
+        "images/cmxlwc100-mxlwc1000.webp"
+      ]
     }
   ],
   "site": {

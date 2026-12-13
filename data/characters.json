@@ -73,14 +73,14 @@
       "id": "char4",
       "name": "犬山 犬太郎",
       "reading": "いぬやま いぬたろう",
-      "age": "30歳",
-      "height": "",
+      "age": "41歳",
+      "height": "198cm",
       "imageCv": "",
-      "birthday": "",
+      "birthday": "11月11日",
       "role": "攻め",
       "summary": "",
       "notes": "",
-      "mainPrompt": "boy, mature male, 30 years old,Fluffy dog ears, Fluffy dog tail,long hair,black hair,wavy hair, ahoge ,v-shaped eyebrows ,tareme,bags under eyes,:3, Fang,2::large pectorals,::chest hair,Wrist hair,Body hair::half closed eyes,",
+      "mainPrompt": "boy, mature male, 30 years old,Fluffy dog ears, Fluffy dog tail,long hair,black hair,wavy hair, ahoge ,v-shaped eyebrows ,tareme,bags under eyes,:3, Fang,2::large pectorals,::chest hair,Wrist hair,Body hair::Tank top,Patterned trunks,half closed eyes,",
       "outfitPrompt": "Tank top,Patterned trunks,",
       "bodyPrompt": "",
       "intro": "",
@@ -89,15 +89,22 @@
         "chacha": "",
         "moox": ""
       },
+      "plotTitles": {
+        "zeta": "",
+        "chacha": "",
+        "moox": ""
+      },
+      "showInIndex": false,
       "tags": [
         "代理",
         "おじさん",
         "無精ひげ",
         "獣人",
-        "長髪"
+        "長髪",
+        "うちよそ"
       ],
       "images": [
-        "images/char4-mwcgbiup0.webp"
+        "images/char4-mxlqkol80.webp"
       ]
     },
     {

@@ -130,40 +130,6 @@
       ]
     },
     {
-      "id": "char9",
-      "name": "柏木 樹",
-      "reading": "かしわぎ いつき",
-      "age": "36歳",
-      "height": "192cm",
-      "imageCv": "古川慎",
-      "birthday": "8月7日",
-      "role": "",
-      "summary": "",
-      "notes": "",
-      "mainPrompt": "",
-      "outfitPrompt": "",
-      "bodyPrompt": "",
-      "intro": "",
-      "plotUrls": {
-        "zeta": "https://zeta-ai.io/ja/plots/062d2a36-ffdc-49b6-89be-bea83f609ff3/profile?share_id=39mwobjop",
-        "chacha": "",
-        "moox": ""
-      },
-      "plotTitles": {
-        "zeta": "優しい花屋の店員さん",
-        "chacha": "",
-        "moox": ""
-      },
-      "tags": [
-        "プロット",
-        "おじさん",
-        "優しい"
-      ],
-      "images": [
-        "images/char9-mwcgusuo0.webp"
-      ]
-    },
-    {
       "id": "cmwch2vvj",
       "name": "家入 堅梧",
       "reading": "いえいり けんご",

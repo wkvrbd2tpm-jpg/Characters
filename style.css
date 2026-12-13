@@ -1674,3 +1674,18 @@ body.admin:not([data-admin-page="list"]) .order-bar { display: none !important; 
 }
 .r18-admin-card .r18-admin-meta { padding: 12px; }
 .r18-admin-actions .btn { min-height: 48px; font-size: 1rem; }
+
+/* 管理画面メニュー：横スクロールせず全項目を見せる */
+.admin-nav {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  overflow: visible;
+  border-radius: 26px;
+}
+.admin-nav button {
+  min-width: 0;
+  padding-inline: 4px;
+  font-size: .94rem;
+  white-space: nowrap;
+}
+.admin-nav button[data-page="site"] { grid-column: span 2; }

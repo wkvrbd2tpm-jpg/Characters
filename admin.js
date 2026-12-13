@@ -109,105 +109,21 @@
     lastSelection = typeof node.selectionStart === "number" ? [node.selectionStart, node.selectionEnd] : null;
   }
   function saveDraftNow() {
-    if (suppressDraftSave) return false;
-    const panel = $("#form-panel");
-    if (!panel || panel.hidden) return false;
-    rememberField(document.activeElement);
-    const rect = panel.getBoundingClientRect();
-    const inEditor = rect.top <= innerHeight * 0.65 && rect.bottom >= innerHeight * 0.35;
-    const draft = {
-      version: 1,
-      savedAt: Date.now(),
-      editingId,
-      values: currentFormValues(),
-      role: roleValue,
-      keepImages,
-      baseline: formBaseline,
-      lastFieldId,
-      lastSelection,
-      scrollY: window.scrollY,
-      inEditor,
-      hadSelectedFiles: selectedFiles.length > 0,
-    };
-    try {
-      localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
-      draftSaved = true;
-      return true;
-    } catch {
-      draftSaved = false;
-      return false;
-    }
+    // 前回の編集場所へ戻る機能は使わない。古い下書きも残さない。
+    try { localStorage.removeItem(DRAFT_KEY); } catch {}
+    draftSaved = true;
+    return true;
   }
-  function scheduleDraftSave() {
-    clearTimeout(draftTimer);
-    draftTimer = setTimeout(saveDraftNow, 250);
-  }
+  function scheduleDraftSave() {}
   function clearDraft() {
     clearTimeout(draftTimer);
     lastFieldId = "";
     lastSelection = null;
     try { localStorage.removeItem(DRAFT_KEY); } catch {}
   }
-  function readDraft() {
-    try {
-      const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null");
-      if (!d || d.version !== 1 || !d.values) return null;
-      if (Date.now() - (d.savedAt || 0) > 30 * 24 * 60 * 60 * 1000) { clearDraft(); return null; }
-      return d;
-    } catch { return null; }
-  }
   function restoreDraft() {
-    const d = readDraft();
-    if (!d) return false;
-    const character = d.editingId ? data.characters.find((c) => c.id === d.editingId) : null;
-    if (d.editingId && !character) { clearDraft(); return false; }
-    const hasContent = !!d.editingId || !!d.role || Object.values(d.values).some((v) => v === true || String(v || "").trim());
-    if (!hasContent) return false;
-    suppressDraftSave = true;
-    editingId = d.editingId || null;
-    keepImages = Array.isArray(d.keepImages) ? d.keepImages.filter((x) => x && typeof x.path === "string").map((x) => ({ path: x.path, keep: x.keep !== false })) : [];
-    FORM_IDS.forEach((id) => {
-      const n = document.getElementById(id);
-      if (!n) return;
-      if (n.type === "checkbox") n.checked = !!d.values[id];
-      else n.value = d.values[id] || "";
-    });
-    setRole(d.role || "");
-    syncTagChips();
-    iconHue = window.IconAdjust ? window.IconAdjust.normalize(character || {}, editingId).hue : 0;
-    $("#f-files").value = "";
-    clearSelectedFiles();
-    $("#form-title").textContent = character ? "③ 「" + character.name + "」を編集" : "③ キャラクターを追加";
-    renderCurImgs();
-    if (d.values["f-icon-x"] == null) setIconAdjustForm(character || (window.IconAdjust ? window.IconAdjust.BASE : {}));
-    else updateIconPreview();
-    formBaseline = d.baseline || "";
-    lastFieldId = d.lastFieldId || "";
-    lastSelection = Array.isArray(d.lastSelection) ? d.lastSelection : null;
-    suppressDraftSave = false;
-    updateDirtyState();
-    renderList();
-    const dirty = isFormDirty();
-    setStatus("#status", dirty
-      ? "前回の編集の続きを復元しました。まだ保存されていません。" + (d.hadSelectedFiles ? "選んでいた新しい画像だけ、もう一度選んでください。" : "")
-      : "前回の編集場所に戻りました。");
-    showToast(dirty ? "前回の編集の続きを開いたよ！" : "前回の編集場所に戻ったよ！");
-    requestAnimationFrame(() => {
-      const field = lastFieldId ? document.getElementById(lastFieldId) : null;
-      if (field && field.offsetParent !== null) {
-        field.scrollIntoView({ block: "center" });
-        field.focus({ preventScroll: true });
-        if (lastSelection && typeof field.setSelectionRange === "function") {
-          try { field.setSelectionRange(lastSelection[0], lastSelection[1]); } catch {}
-        }
-      } else if (d.inEditor && Number.isFinite(d.scrollY)) {
-        scrollTo(0, d.scrollY);
-      } else {
-        $("#form-panel").scrollIntoView();
-      }
-      saveDraftNow();
-    });
-    return true;
+    clearDraft();
+    return false;
   }
   function isFormDirty() { return !!formBaseline && formSnapshot() !== formBaseline; }
   function updateDirtyState() {
@@ -427,8 +343,10 @@
       adminConnected = true;
       $("#admin-nav").hidden = false;
       $("#s-title").value = data.site.title || ""; $("#s-lead").value = data.site.lead || "";
-      renderList(); const restoredDraft = restoreDraft(); if (!restoredDraft) resetForm(); renderPlots(); resetPlotForm(); renderR18(); resetR18Form();
-      showAdminPage(restoredDraft ? "edit" : pageFromHash(), false);
+      clearDraft();
+      renderList(); resetForm(); renderPlots(); resetPlotForm(); renderR18(); resetR18Form();
+      history.replaceState(null, "", "#list");
+      showAdminPage("list", false);
       if (!silent) showToast("接続したよ！キャラ一覧を読み込んだよ");
     } catch (e) {
       $("#conn").open = true;
@@ -843,7 +761,7 @@
   });
   addEventListener("beforeunload", (e) => {
     saveDraftNow();
-    if ((isFormDirty() && !draftSaved) || orderDirty) { e.preventDefault(); e.returnValue = ""; }
+    if (isFormDirty() || orderDirty) { e.preventDefault(); e.returnValue = ""; }
   });
   $("#order-cancel").addEventListener("click", () => {
     if (orderSnapshot) {

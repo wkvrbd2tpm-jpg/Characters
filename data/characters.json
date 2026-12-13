@@ -180,13 +180,22 @@
         "chacha": "",
         "moox": ""
       },
-      "showInIndex": true,
+      "showInIndex": false,
       "tags": [
         "プロット",
         "おじさん",
         "無精ひげ",
         "長髪"
       ],
+      "iconAdjust": {
+        "x": 0,
+        "y": 0,
+        "zoom": 100,
+        "brightness": 100,
+        "saturation": 100,
+        "warmth": 0,
+        "hue": 0
+      },
       "images": [
         "images/cmwch2vvj-aligned-20261213.webp",
         "images/cmwch2vvj-mxlr2wgx0.webp"

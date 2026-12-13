@@ -126,7 +126,7 @@
       "bodyPrompt": "",
       "intro": "",
       "plotUrls": {
-        "zeta": "https://zeta-ai.io/ja/plots/fa407bb9-1218-4ac8-94e9-7152853c8af5/profile?share_id=9s3prnydf",
+        "zeta": "https://zeta-ai.io/ja/plots/d85bc327-a83e-4959-8bb8-22a5afb4dfc5/profile?share_id=zywo3wyph",
         "chacha": "",
         "moox": ""
       },
@@ -138,8 +138,18 @@
       "showInIndex": false,
       "tags": [
         "おじさん",
-        "無精ひげ"
+        "無精ひげ",
+        "プロット"
       ],
+      "iconAdjust": {
+        "x": 0,
+        "y": 0,
+        "zoom": 100,
+        "brightness": 100,
+        "saturation": 100,
+        "warmth": 0,
+        "hue": 0
+      },
       "images": [
         "images/char5-aligned-20261213.webp",
         "images/char5-mxlqw1ce0.webp"

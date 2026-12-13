@@ -774,7 +774,7 @@
     {
       "id": "cmxlw52ml",
       "name": "月無 洋一",
-      "reading": "",
+      "reading": "つきなし よういち",
       "age": "52歳",
       "height": "187cm",
       "imageCv": "",
@@ -787,27 +787,33 @@
       "bodyPrompt": "",
       "intro": "",
       "plotUrls": {
-        "zeta": "",
+        "zeta": "https://zeta-ai.io/ja/plots/41c17cf4-1e5c-44da-bf55-98d70c14ca95/profile?share_id=rkjxu4qu",
         "chacha": "",
         "moox": ""
       },
       "plotTitles": {
-        "zeta": "",
+        "zeta": "おじさんを養って！",
         "chacha": "",
         "moox": ""
       },
-      "showInIndex": false,
-      "tags": [],
+      "showInIndex": true,
+      "tags": [
+        "プロット",
+        "おじさん",
+        "無精ひげ"
+      ],
       "iconAdjust": {
         "x": 0,
         "y": 0,
-        "zoom": 100,
-        "brightness": 100,
-        "saturation": 100,
+        "zoom": 150,
+        "brightness": 101,
+        "saturation": 85,
         "warmth": 0,
         "hue": 0
       },
-      "images": []
+      "images": [
+        "images/cmxlw52ml-mxlw9dkm0.webp"
+      ]
     }
   ],
   "site": {

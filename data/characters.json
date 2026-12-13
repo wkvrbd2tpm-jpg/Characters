@@ -44,8 +44,8 @@
       "role": "受け",
       "summary": "",
       "notes": "",
-      "mainPrompt": "boy,36years old,short black hair,parted bangs,2::curtained hair,::white streaked hair,layered hair,oblong face,thick eyebrows,gray eyes,tareme,Stubble,",
-      "outfitPrompt": "Dress shirt, tie, slacks,leather shoes",
+      "mainPrompt": "boy,1 man,36years old,short hair,black hair,parted bangs,1.2::curtained hair::,white streaked hair,layered hair,hair with defined strands and depth,oblong face,thick eyebrows,gray eyes,tareme,Stubble,grumpy,glaring,",
+      "outfitPrompt": "white Dress shirt, tie, slacks,leather shoes",
       "bodyPrompt": "inverted nipples,",
       "intro": "",
       "plotUrls": {
@@ -53,6 +53,12 @@
         "chacha": "",
         "moox": ""
       },
+      "plotTitles": {
+        "zeta": "",
+        "chacha": "",
+        "moox": ""
+      },
+      "showInIndex": false,
       "tags": [
         "代理",
         "おじさん",
@@ -60,7 +66,7 @@
         "スーツ"
       ],
       "images": [
-        "images/char7-mwcfk3180.webp"
+        "images/char7-mxlqclfl0.webp"
       ]
     },
     {

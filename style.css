@@ -1389,3 +1389,26 @@ body.admin .list { align-items: start; }
   .hero h1 { font-size: 9.6vw; }
   .hero .kicker { letter-spacing: .24em; text-indent: .24em; }
 }
+
+/* 英字見出しなしで、タイトルをすっきり1行に */
+.hero h1 { font-size: clamp(1.95rem, 9.4vw, 4.35rem); }
+.hero-sub { padding: 56px 0 40px; }
+.hero-sub h1 { font-size: clamp(1.82rem, 8.9vw, 4.1rem); }
+.hero-sub .wrap > p:not(.back-line) {
+  max-width: 23em;
+  margin-inline: auto;
+  font-size: .98rem;
+  line-height: 1.95;
+  text-wrap: balance;
+}
+.back-link,
+.plots-link {
+  max-width: 100%;
+  padding-inline: clamp(18px, 6vw, 30px);
+  white-space: nowrap;
+  font-size: clamp(.92rem, 4vw, 1rem);
+}
+@media (max-width: 390px) {
+  .hero h1 { font-size: 9.2vw; }
+  .hero-sub h1 { font-size: 8.7vw; }
+}

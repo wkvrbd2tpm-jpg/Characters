@@ -1363,3 +1363,29 @@ body.admin .list { align-items: start; }
   .admin-nav button { padding-inline: 14px; font-size: .94rem; }
   .gbtn { padding-inline: 13px; font-size: .92rem; }
 }
+
+/* タイトルと英字見出しは必ず1行に収める */
+.hero .kicker {
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  font-size: clamp(.58rem, 2.7vw, .72rem);
+  letter-spacing: .3em;
+  text-indent: .3em;
+}
+.hero .kicker::before,
+.hero .kicker::after { width: min(54px, 10vw); flex: none; }
+.hero h1 {
+  max-width: 100%;
+  font-size: clamp(2rem, 10vw, 4.35rem);
+  letter-spacing: .02em;
+  line-height: 1.25;
+  white-space: nowrap;
+  text-wrap: nowrap;
+}
+.hero-rule { margin-top: 18px; }
+.hero-nav,
+.hero-sub .back-line { margin-top: 20px; }
+@media (max-width: 390px) {
+  .hero h1 { font-size: 9.6vw; }
+  .hero .kicker { letter-spacing: .24em; text-indent: .24em; }
+}

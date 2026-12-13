@@ -77,7 +77,11 @@
       const res = await fetch("https://api.microlink.io?url=" + encodeURIComponent(href), { signal: ctrl.signal });
       clearTimeout(timer);
       const json = await res.json();
-      if (json && json.data) meta = { title: json.data.title || "" };
+      if (json && json.data) meta = {
+        title: json.data.title || "",
+        image: json.data.image?.url || "",
+        screenshot: json.data.screenshot?.url || "",
+      };
     } catch { meta = null; }
     plotMetaCache.set(href, meta);
     return meta;
@@ -99,10 +103,12 @@
 
   function mineCard(item, idx) {
     const { c, link } = item;
+    const mainImg = c.images?.[0] ? el("img", { src: c.images[0], alt: c.name, loading: "lazy" }) : null;
+    const fallback = el("div", { class: "plot-thumb-fallback" }, c.name || "");
     const frame = el("div", { class: "exhibit-frame" },
       el("span", { class: "exhibit-no" }, exhibitNo(idx)),
       el("div", { class: "exhibit-img tall" },
-        c.images?.[0] ? el("img", { src: c.images[0], alt: c.name, loading: "lazy" }) : el("div", { class: "plot-thumb-fallback" }, c.name || ""),
+        mainImg || fallback,
         link ? el("span", { class: "plot-badge " + link.cls }, link.label) : null));
     if (!link) {
       return el("article", { class: "exhibit-card" }, frame,
@@ -119,13 +125,26 @@
         el("p", { class: "exhibit-meta" }, "キャラ：", nameWithRuby(c)),
         c.intro ? el("p", { class: "exhibit-desc" }, c.intro) : null,
         el("span", { class: "exhibit-open" }, link.label + "で開く →")));
-    if (!manualTitle) {
-      fetchPlotMeta(link.href).then((meta) => {
-        if (!meta || !meta.title) return;
+    fetchPlotMeta(link.href).then((meta) => {
+      if (!manualTitle && meta?.title) {
         const t = meta.title.trim();
         if (t && t.toLowerCase() !== link.label.toLowerCase() && t.length >= 4) titleEl.textContent = t;
-      });
-    }
+      }
+      const thumb = safeUrl(meta?.image || "") || safeUrl(meta?.screenshot || "")
+        || "https://s0.wordpress.com/mshots/v1/" + encodeURIComponent(link.href) + "?w=800";
+      const probe = new Image();
+      probe.onload = () => {
+        if (mainImg) {
+          mainImg.src = thumb;
+          mainImg.alt = (manualTitle || link.label + "のプロット") + "のサムネイル";
+          mainImg.classList.add("link-thumb");
+        } else {
+          const img = el("img", { src: thumb, alt: link.label + "のプロットのサムネイル", loading: "lazy", class: "link-thumb" });
+          fallback.replaceWith(img);
+        }
+      };
+      probe.src = thumb;
+    });
     return a;
   }
 

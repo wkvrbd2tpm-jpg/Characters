@@ -1423,3 +1423,9 @@ body.admin .list { align-items: start; }
   width: 56px;
   height: 56px;
 }
+
+/* 自プロット：リンク先から自動取得したサムネイル */
+.exhibit-img img.link-thumb {
+  object-position: center;
+  background: var(--line);
+}

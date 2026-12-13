@@ -235,7 +235,7 @@
       "bodyPrompt": "",
       "intro": "",
       "plotUrls": {
-        "zeta": "https://zeta-ai.io/ja/plots/1da179c1-aedd-4db4-add3-70a3d1d4ffbd/profile?share_id=01fzn6hgo",
+        "zeta": "https://zeta-ai.io/ja/plots/4b19b5dc-774f-4482-a614-32c8e0b8951c/profile?share_id=bbjl95ehb",
         "chacha": "",
         "moox": ""
       },
@@ -244,6 +244,7 @@
         "chacha": "",
         "moox": ""
       },
+      "showInIndex": false,
       "tags": [
         "プロット",
         "おじさん",
@@ -251,6 +252,15 @@
         "優しい",
         "長髪"
       ],
+      "iconAdjust": {
+        "x": 0,
+        "y": 0,
+        "zoom": 100,
+        "brightness": 100,
+        "saturation": 100,
+        "warmth": 0,
+        "hue": 0
+      },
       "images": [
         "images/cmwch8qn0-aligned-20261213.webp",
         "images/cmwch8qn0-mwch9lm80.webp"

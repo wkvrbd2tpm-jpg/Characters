@@ -43,6 +43,7 @@
     });
     if (push && location.hash !== "#" + page) history.pushState(null, "", "#" + page);
     if (adminConnected) scrollTo({ top: 0, behavior: "auto" });
+    if (adminConnected && page === "r18") refreshR18List();
   }
   addEventListener("hashchange", () => { if (adminConnected) showAdminPage(pageFromHash(), false); });
   let toastTimer = null;
@@ -989,6 +990,18 @@
   let editingR18Id = null;
   let r18CurrentImage = "";
   let r18SelectedFiles = [];
+
+  let r18Refreshing = false;
+  async function refreshR18List() {
+    if (r18Refreshing || editingR18Id) return;
+    r18Refreshing = true;
+    try {
+      const latest = await fetchData();
+      data.r18Gallery = latest.data.r18Gallery || [];
+      renderR18();
+    } catch {}
+    r18Refreshing = false;
+  }
 
   function renderR18() {
     const box = $("#r18-admin-list");

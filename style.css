@@ -1655,3 +1655,22 @@ img.icon-img,
   box-shadow: 0 6px 16px rgba(31, 27, 23, .18);
 }
 body.admin:not([data-admin-page="list"]) .order-bar { display: none !important; }
+
+/* R18管理：編集ボタンが画像の下に埋もれないよう一覧を短く揃える */
+.r18-admin-list {
+  display: grid;
+  columns: auto;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+@media (min-width: 760px) { .r18-admin-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.r18-admin-card { display: flex; flex-direction: column; margin: 0; }
+.r18-admin-card img {
+  width: 100%;
+  height: 220px;
+  aspect-ratio: auto;
+  object-fit: cover;
+  object-position: top center;
+}
+.r18-admin-card .r18-admin-meta { padding: 12px; }
+.r18-admin-actions .btn { min-height: 48px; font-size: 1rem; }

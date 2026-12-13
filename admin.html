@@ -4,72 +4,119 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#fdf6ef">
 <title>キャラクター管理</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;700;800&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261112z6">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;700;800&family=Zen+Kaku+Gothic+New:wght@400;700&family=DotGothic16&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=20261213a">
 </head>
 <body class="admin">
-<div class="wrap">
-  <h1>キャラクター管理</h1>
-  <p class="note">ここからキャラクターの追加・編集・削除ができます。保存するとあなたの GitHub リポジトリに直接反映され、1〜2分ほどでサイトに表示されます。 <a href="index.html">サイトを見る</a></p>
+<div class="wrap admin-wrap">
+  <header class="admin-head">
+    <p class="admin-eyebrow">SUZUKI NO OKIMONO · ADMIN</p>
+    <h1>キャラクター管理</h1>
+    <p class="note">キャラクターの追加・編集・削除ができます。保存するとGitHubに反映され、1〜2分ほどでサイトに表示されます。</p>
+    <p class="admin-head-actions"><a class="btn ghost" href="index.html">サイトを見る</a><a class="btn ghost" href="plots.html">推しプロット紹介を見る</a></p>
+  </header>
+
+  <nav class="admin-nav" id="admin-nav" aria-label="管理画面の移動" hidden>
+    <button type="button" data-jump="#list-panel">キャラ一覧</button>
+    <button type="button" data-jump="#form-panel">キャラ編集</button>
+    <button type="button" data-jump="#plots-panel">推しプロット</button>
+    <button type="button" data-jump="#site-panel">サイト設定</button>
+  </nav>
 
   <section class="panel">
     <details id="conn">
-      <summary>① GitHub との接続</summary>
+      <summary>① GitHubとの接続</summary>
       <div class="row">
-        <div class="field"><label for="owner">GitHub ユーザー名</label><input type="text" id="owner" autocomplete="off"></div>
+        <div class="field"><label for="owner">GitHubユーザー名</label><input type="text" id="owner" autocomplete="off"></div>
         <div class="field"><label for="repo">リポジトリ名</label><input type="text" id="repo" autocomplete="off"></div>
       </div>
       <div class="row">
         <div class="field"><label for="branch">ブランチ</label><input type="text" id="branch" value="main" autocomplete="off"></div>
-        <div class="field"><label for="token">アクセストークン</label><input type="password" id="token" autocomplete="off"></div>
+        <div class="field">
+          <label for="token">アクセストークン</label>
+          <div class="token-row">
+            <input type="password" id="token" autocomplete="off" placeholder="ここに直接貼ってね">
+            <button class="btn ghost" id="token-toggle" type="button" aria-pressed="false">表示</button>
+          </div>
+        </div>
       </div>
-      <p class="note">トークンはこの端末のブラウザにだけ保存され、GitHub 以外には送信されません。トークンの作り方は README を見てください。</p>
+      <div class="token-help">
+        <strong>トークンを作るときの確認</strong>
+        <ol>
+          <li>Repository accessは「Only select repositories」</li>
+          <li>対象は「Characters」だけにチェック</li>
+          <li>Repository permissionsの「Contents」を「Read and write」</li>
+        </ol>
+        <p><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHubで新しいトークンを作る</a></p>
+        <p class="note">トークンはこの端末のブラウザにだけ保存されます。チャットには貼らず、この欄に直接貼ってください。</p>
+      </div>
       <div class="actions"><button class="btn" id="connect" type="button">接続して読み込む</button><button class="btn ghost" id="forget" type="button">保存した情報を消す</button></div>
       <div class="status" id="conn-status" role="status"></div>
     </details>
   </section>
 
   <section class="panel" id="list-panel" hidden>
-    <h2>② 登録済みのキャラクター</h2>
-    <div class="field"><input type="search" id="list-q" placeholder="名前で探す" aria-label="キャラクターを名前で探す"></div>
+    <div class="panel-head">
+      <h2>② 登録済みのキャラクター</h2>
+      <button class="btn" id="new-char-top" type="button">＋ 新しいキャラ</button>
+    </div>
+    <div class="search-row">
+      <input type="search" id="list-q" placeholder="名前・読み仮名・タグで探す" aria-label="キャラクターを探す">
+      <button class="btn ghost" id="list-clear" type="button" hidden>消す</button>
+    </div>
     <div class="group-filter" role="group" aria-label="表示するグループ">
       <button class="gbtn" type="button" data-group="all" aria-pressed="true">すべて</button>
+      <button class="gbtn" type="button" data-group="recent" aria-pressed="false">最近開いた</button>
       <button class="gbtn" type="button" data-group="index" aria-pressed="false">図鑑のキャラ</button>
       <button class="gbtn" type="button" data-group="mine" aria-pressed="false">自プロットのキャラ</button>
     </div>
-    <p class="note">タップで編集できます。並び替えは、カードを長押ししてから動かしてください（グループ表示中は、そのグループの中だけで並び替わります）。終わったら「並び順を保存する」を押してください。</p>
-    <p class="jump-nav">ページ内を移動: <button class="btn ghost" type="button" data-jump="#form-panel">キャラ編集</button> <button class="btn ghost" type="button" data-jump="#plots-panel">推しプロット紹介</button> <button class="btn ghost" type="button" data-jump="#site-panel">サイト設定</button></p>
+    <p class="list-count" id="list-count" role="status"></p>
+    <p class="note">カードをタップすると編集できます。並び替えは、検索していないときにカードを長押しして動かしてください。</p>
     <div class="list" id="list"></div>
-    <div class="actions"><button class="btn" id="order-save" type="button" hidden>並び順を保存する</button></div>
     <div class="status" id="order-status" role="status"></div>
   </section>
 
   <section class="panel" id="form-panel" hidden>
     <h2 id="form-title">③ キャラクターを追加</h2>
     <form id="form">
-      <div class="field"><label for="f-name">名前(必須)</label><input type="text" id="f-name" required></div>
+      <h3 class="form-section">基本情報</h3>
+      <div class="field"><label for="f-name">名前（必須）</label><input type="text" id="f-name" required autocomplete="off"></div>
       <div class="row">
-        <div class="field"><label for="f-age">年齢（任意・数字だけでもOK、自動で「歳」が付きます）</label><input type="text" id="f-age"></div>
-        <div class="field"><label for="f-height">身長（任意・数字だけでもOK、自動で「cm」が付きます）</label><input type="text" id="f-height"></div>
+        <div class="field"><label for="f-age">年齢（任意・数字だけでもOK）</label><input type="text" id="f-age" inputmode="numeric" placeholder="例：42"></div>
+        <div class="field"><label for="f-height">身長（任意・数字だけでもOK）</label><input type="text" id="f-height" inputmode="numeric" placeholder="例：195"></div>
       </div>
-      <div class="field"><label for="f-cv">イメージCV</label><input type="text" id="f-cv" placeholder="声のイメージの声優さん名"></div>
-      <div class="field"><label for="f-birthday">誕生日</label><input type="text" id="f-birthday" placeholder="例： 3月14日"></div>
-      <div class="field"><label for="f-reading">読み仮名(名前の上にルビで表示されます)</label><input type="text" id="f-reading" placeholder="いぬい ゆうき"></div>
-      <div class="field"><span class="lbl">受け・攻め（ボタンで選択。もう一度押すと未設定に戻ります）</span>
+      <div class="row">
+        <div class="field"><label for="f-cv">イメージCV</label><input type="text" id="f-cv" placeholder="声のイメージの声優さん名"></div>
+        <div class="field"><label for="f-birthday">誕生日</label><input type="text" id="f-birthday" placeholder="例：3月14日"></div>
+      </div>
+      <div class="field"><label for="f-reading">読み仮名（名前の上にルビで表示されます）</label><input type="text" id="f-reading" placeholder="いぬい ゆうき"></div>
+      <div class="field"><span class="lbl">受け・攻め（もう一度押すと未設定に戻ります）</span>
         <div class="chips" id="f-role" role="group" aria-label="受け・攻め">
           <button type="button" class="chip role-btn" data-role="攻め" aria-pressed="false">攻め</button>
           <button type="button" class="chip role-btn" data-role="受け" aria-pressed="false">受け</button>
           <button type="button" class="chip role-btn" data-role="リバ" aria-pressed="false">リバ</button>
         </div>
       </div>
+
+      <h3 class="form-section">タグと表示先</h3>
+      <div class="field"><label for="f-tags">タグ（カンマ区切り）</label><input type="text" id="f-tags" placeholder="メガネ, 無精ひげ">
+        <div class="chips tag-suggest" id="tag-suggest" aria-label="よく使うタグ"></div>
+        <p class="note">「プロット」を付けるとプロット紹介欄、「代理」か「うちよそ」を付けるとプロンプト欄が下に出ます。</p>
+      </div>
+      <div class="field" id="index-flag-field" hidden>
+        <label class="checkline"><input type="checkbox" id="f-show-index"> キャラクター図鑑にも表示する（通常、プロットタグのみのキャラは図鑑に出ず、プロット紹介ページの「自プロット」に表示されます）</label>
+      </div>
+
+      <h3 class="form-section">紹介・設定</h3>
       <div class="field"><label for="f-summary">ひとこと紹介</label><input type="text" id="f-summary"></div>
       <div class="field"><label for="f-notes">性格・設定など</label><textarea id="f-notes"></textarea></div>
       <div class="field" id="intro-field" hidden><label for="f-intro">プロット紹介（「プロット」タグを付けたキャラクター用）</label><textarea id="f-intro" placeholder="プロット付きキャラクターの紹介文を書けます"></textarea></div>
       <div class="field plot-url-field" id="plot-url-field" hidden>
-        <span class="lbl plot-url-title">プロットURLとタイトル（公開ページにサムネ付きで表示されます。タイトルは手打ち優先で、空なら自動表示です）</span>
+        <span class="lbl plot-url-title">プロットURLとタイトル（公開ページにサムネ付きで表示されます）</span>
         <label for="f-plot-zeta">Zeta URL</label><input type="url" id="f-plot-zeta" inputmode="url" placeholder="https://…">
         <label for="f-ptitle-zeta">Zeta タイトル（手打ち）</label><input type="text" id="f-ptitle-zeta" placeholder="例：○○のプロット">
         <label for="f-plot-chacha">チャチャ URL</label><input type="url" id="f-plot-chacha" inputmode="url" placeholder="https://…">
@@ -77,27 +124,30 @@
         <label for="f-plot-moox">MooX URL</label><input type="url" id="f-plot-moox" inputmode="url" placeholder="https://…">
         <label for="f-ptitle-moox">MooX タイトル（手打ち）</label><input type="text" id="f-ptitle-moox" placeholder="例：○○のプロット">
       </div>
-      <div class="field" id="index-flag-field" hidden>
-        <label class="checkline"><input type="checkbox" id="f-show-index"> キャラクター図鑑にも表示する（通常、プロットタグのみのキャラは図鑑に出ず、プロット紹介ページの「自プロット」に表示されます）</label>
-      </div>
       <div id="prompt-fields" hidden>
         <p class="note">プロンプト関連の項目は「代理」か「うちよそ」タグを付けたキャラクターだけに表示されます。</p>
         <div class="field"><label for="f-main-prompt">メインプロンプト</label><textarea id="f-main-prompt"></textarea></div>
         <div class="field"><label for="f-outfit-prompt">服装プロンプト</label><textarea id="f-outfit-prompt"></textarea></div>
         <div class="field"><label for="f-body-prompt">身体的特徴プロンプト</label><textarea id="f-body-prompt"></textarea><p class="note">公開ページではモザイクがかかり、タップすると内容が見える形で表示されます。</p></div>
       </div>
-      <div class="field"><label for="f-tags">タグ(カンマ区切り)</label><input type="text" id="f-tags" placeholder="メガネ, 無精ひげ">
-        <div class="chips tag-suggest" id="tag-suggest" aria-label="よく使うタグ"></div>
-        <p class="note">「プロット」を付けると、「プロット紹介」と「プロットURL」の入力欄が出てきます。</p>
-      </div>
+
+      <h3 class="form-section">画像</h3>
       <div class="field">
-        <span class="lbl">いまの画像(チェックを外すと削除されます)</span>
+        <span class="lbl">いまの画像（左端が一覧の顔写真になります。矢印で順番を変えられます）</span>
         <div class="imgs" id="cur-imgs"></div>
       </div>
-      <div class="field"><label for="f-files">画像を追加(複数可)</label><input type="file" id="f-files" accept="image/*" multiple></div>
+      <div class="field">
+        <label for="f-files">画像を追加（複数可）</label>
+        <input type="file" id="f-files" accept="image/*" multiple>
+        <div class="imgs new-imgs" id="new-imgs"></div>
+        <p class="note">選んだ画像は保存前にここで確認できます。間違えたら「外す」を押してください。</p>
+      </div>
+
       <div class="actions savebar">
+        <span class="dirty-state" id="dirty-state" role="status">新規追加</span>
         <button class="btn" type="submit" id="save">保存して公開</button>
-        <button class="btn ghost" type="button" id="new-btn">新規追加に戻す</button>
+        <button class="btn ghost" type="button" id="back-list">一覧へ</button>
+        <button class="btn ghost" type="button" id="new-btn">新規追加</button>
       </div>
       <div class="status" id="status" role="status"></div>
     </form>
@@ -105,7 +155,7 @@
 
   <section class="panel" id="plots-panel" hidden>
     <h2>④ 推しプロット紹介</h2>
-    <p class="note">「推しプロット紹介」ページに表示される一覧です。サムネ画像をアップロードしない場合は、リンク先のスクリーンショットが自動で表示されます（サービスによってはログイン画面などが写って正しく表示されないことがあります。その場合は画像のアップロードがおすすめです）。 <a href="plots.html">ページを見る</a></p>
+    <p class="note">「推しプロット紹介」ページに表示される一覧です。サムネ画像をアップロードしない場合は、リンク先のスクリーンショットが自動で表示されます。 <a href="plots.html">ページを見る</a></p>
     <div id="plots-list"></div>
     <h3 id="plot-form-title">プロットを追加</h3>
     <form id="plot-form">
@@ -139,7 +189,7 @@
 
   <section class="panel" id="site-panel" hidden>
     <details>
-      <summary>サイトのタイトルと紹介文を変える</summary>
+      <summary>⑤ サイトのタイトルと紹介文を変える</summary>
       <div class="field"><label for="s-title">タイトル</label><input type="text" id="s-title"></div>
       <div class="field"><label for="s-lead">紹介文</label><textarea id="s-lead"></textarea></div>
       <div class="actions"><button class="btn" id="s-save" type="button">保存</button></div>
@@ -147,7 +197,14 @@
     </details>
   </section>
 </div>
-<script src="admin.js?v=20261112n"></script>
+
+<div class="order-bar" id="order-bar" hidden>
+  <span>並び順が変わってるよ</span>
+  <button class="btn ghost" id="order-cancel" type="button">元に戻す</button>
+  <button class="btn" id="order-save" type="button">並び順を保存</button>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<script src="admin.js?v=20261213a"></script>
 <button id="to-top" type="button" aria-label="一番上に戻る">↑</button>
 </body>
 </html>

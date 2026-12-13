@@ -6,12 +6,47 @@
   let editingId = null;
   let keepImages = [];
   let roleValue = "";
+  let selectedFiles = [];
+  let formBaseline = "";
+  const RECENT_KEY = "char-site-admin-recent";
+  const getRecent = () => { try { const v = JSON.parse(localStorage.getItem(RECENT_KEY) || "[]"); return Array.isArray(v) ? v : []; } catch { return []; } };
+  function markRecent(id) {
+    if (!id) return;
+    const next = [id, ...getRecent().filter((x) => x !== id)].slice(0, 12);
+    try { localStorage.setItem(RECENT_KEY, JSON.stringify(next)); } catch {}
+  }
+  let toastTimer = null;
+  function showToast(msg) {
+    const t = $("#toast"); if (!t) return;
+    t.textContent = msg; t.hidden = false;
+    requestAnimationFrame(() => t.classList.add("show"));
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { t.classList.remove("show"); setTimeout(() => { t.hidden = true; }, 220); }, 3400);
+  }
+  const FORM_IDS = ["f-name","f-age","f-height","f-cv","f-birthday","f-reading","f-summary","f-notes","f-intro","f-plot-zeta","f-ptitle-zeta","f-plot-chacha","f-ptitle-chacha","f-plot-moox","f-ptitle-moox","f-show-index","f-main-prompt","f-outfit-prompt","f-body-prompt","f-tags"];
+  function formSnapshot() {
+    const values = {};
+    FORM_IDS.forEach((id) => { const n = document.getElementById(id); values[id] = n ? (n.type === "checkbox" ? n.checked : n.value) : ""; });
+    return JSON.stringify({ values, role: roleValue, keepImages, selected: selectedFiles.map((x) => [x.file.name, x.file.size, x.file.lastModified]) });
+  }
+  function isFormDirty() { return !!formBaseline && formSnapshot() !== formBaseline; }
+  function updateDirtyState() {
+    const dirty = isFormDirty();
+    const state = $("#dirty-state");
+    if (state) {
+      state.textContent = dirty ? "未保存の変更あり" : (editingId ? "保存済み" : "新規追加");
+      state.classList.toggle("dirty", dirty);
+    }
+    return dirty;
+  }
+  function setFormBaseline() { formBaseline = formSnapshot(); updateDirtyState(); }
+  function confirmDiscard() { return !isFormDirty() || confirm("まだ保存していない変更があります。保存せずに移動しますか？"); }
   const roleBtns = [...document.querySelectorAll(".role-btn")];
   function setRole(v) {
     roleValue = v || "";
     roleBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.role === roleValue)));
   }
-  roleBtns.forEach((b) => b.addEventListener("click", () => setRole(roleValue === b.dataset.role ? "" : b.dataset.role)));
+  roleBtns.forEach((b) => b.addEventListener("click", () => { setRole(roleValue === b.dataset.role ? "" : b.dataset.role); updateDirtyState(); }));
 
   /* ---------- tag suggestions ---------- */
   const FIXED_TAGS = ["プロット", "代理", "うちよそ"];
@@ -38,6 +73,7 @@
         if (i >= 0) cur.splice(i, 1); else cur.push(t);
         $("#f-tags").value = cur.join(", ");
         syncTagChips();
+        updateDirtyState();
       });
       box.append(b);
       return b;
@@ -173,7 +209,7 @@
   const setStatus = (id, msg, err) => { const s = $(id); s.textContent = msg; s.className = "status" + (err ? " err" : ""); };
 
   function explain(e) {
-    if (e.status === 401) return "トークンが正しくないか、期限切れです。";
+    if (e.status === 401) return "トークンが正しくないか、期限切れです。GitHubで再発行して、新しいトークンをこの欄に直接貼ってください。";
     if (e.status === 403) return "このトークンには書き込み権限がありません(Contents を Read and write にしてください)。";
     if (e.status === 404) return "リポジトリまたはファイルが見つかりません。ユーザー名・リポジトリ名・ブランチと、トークンの対象リポジトリを確認してください。";
     return "エラー: " + e.message;
@@ -190,8 +226,10 @@
       setStatus("#conn-status", "接続しました。");
       $("#conn").open = false;
       ["#list-panel", "#form-panel", "#site-panel", "#plots-panel"].forEach((s) => ($(s).hidden = false));
+      $("#admin-nav").hidden = false;
       $("#s-title").value = data.site.title || ""; $("#s-lead").value = data.site.lead || "";
       renderList(); resetForm(); renderPlots(); resetPlotForm();
+      if (!silent) showToast("接続したよ！キャラ一覧を読み込んだよ");
     } catch (e) {
       $("#conn").open = true;
       setStatus("#conn-status", explain(e), true);
@@ -204,25 +242,48 @@
   function renderList() {
     buildTagChips();
     const list = $("#list");
+    const recent = getRecent();
+    const recentSet = new Set(recent);
     document.querySelectorAll(".gbtn").forEach((b) => {
       const g = b.dataset.group;
-      const n = g === "all" ? data.characters.length : data.characters.filter((c) => (g === "mine") === isMineChar(c)).length;
-      b.textContent = (g === "all" ? "すべて" : g === "index" ? "図鑑のキャラ" : "自プロットのキャラ") + "（" + n + "）";
+      const n = g === "all" ? data.characters.length
+        : g === "recent" ? data.characters.filter((c) => recentSet.has(c.id)).length
+        : data.characters.filter((c) => (g === "mine") === isMineChar(c)).length;
+      const label = g === "all" ? "すべて" : g === "recent" ? "最近開いた" : g === "index" ? "図鑑のキャラ" : "自プロットのキャラ";
+      b.textContent = label + "（" + n + "）";
       b.setAttribute("aria-pressed", String(listGroup === g));
     });
-    if (!data.characters.length) { list.replaceChildren(el("p", { class: "note" }, "まだキャラクターがいません。")); return; }
-    const items = data.characters
-      .filter((c) => (listGroup === "all" || (listGroup === "mine") === isMineChar(c)))
-      .filter((c) => !listQuery || ((c.name || "") + " " + (c.reading || "")).toLowerCase().includes(listQuery));
-    if (!items.length) { list.replaceChildren(el("p", { class: "note" }, listQuery ? "その名前のキャラクターはいません。" : "このグループのキャラクターはいません。")); return; }
+    $("#list-clear").hidden = !listQuery;
+    if (!data.characters.length) {
+      $("#list-count").textContent = "";
+      list.replaceChildren(el("p", { class: "note" }, "まだキャラクターがいません。"));
+      return;
+    }
+    let items = data.characters
+      .filter((c) => listGroup === "all" || (listGroup === "recent" ? recentSet.has(c.id) : (listGroup === "mine") === isMineChar(c)))
+      .filter((c) => {
+        if (!listQuery) return true;
+        const haystack = [c.name || "", c.reading || "", c.summary || "", ...(c.tags || [])].join(" ").toLowerCase();
+        return haystack.includes(listQuery);
+      });
+    if (listGroup === "recent") items = [...items].sort((a, b) => recent.indexOf(a.id) - recent.indexOf(b.id));
+    $("#list-count").textContent = items.length + "人を表示中（全部で" + data.characters.length + "人）";
+    if (!items.length) {
+      const msg = listQuery ? "その言葉に合うキャラクターはいません。" : listGroup === "recent" ? "最近開いたキャラクターはまだいません。" : "このグループのキャラクターはいません。";
+      list.replaceChildren(el("p", { class: "note" }, msg));
+      return;
+    }
     list.replaceChildren(...items.map((c) => {
-      const card = el("div", { class: "acard" },
+      const badge = editingId === c.id ? "編集中" : recentSet.has(c.id) ? "最近開いた" : "";
+      const card = el("div", { class: "acard" + (editingId === c.id ? " editing" : "") },
         c.images?.[0] ? el("img", { src: c.images[0], alt: "", loading: "lazy", draggable: "false" }) : el("div", { class: "aimg-empty" }),
+        badge ? el("div", { class: "abadge" }, badge) : null,
         el("div", { class: "aname" }, c.name || "（名前なし）"),
+        el("div", { class: "atags" }, (c.tags || []).slice(0, 3).join(" / ")),
         el("div", { class: "afoot" },
-          (c.tags || []).includes("プロット") ? el("button", { class: "btn ghost", type: "button", onclick: () => editIntro(c.id) }, "プロット紹介") : null,
-          el("button", { class: "btn ghost", type: "button", onclick: () => edit(c.id) }, "編集"),
-          el("button", { class: "btn danger", type: "button", onclick: () => remove(c.id) }, "削除")
+          (c.tags || []).includes("プロット") ? el("button", { class: "btn ghost plot-btn", type: "button", onclick: () => editIntro(c.id) }, "プロット") : null,
+          el("button", { class: "btn ghost edit-btn", type: "button", onclick: () => edit(c.id) }, "編集"),
+          el("button", { class: "btn danger delete-btn", type: "button", onclick: () => remove(c.id) }, "削除")
         )
       );
       card.dataset.id = c.id;
@@ -230,7 +291,7 @@
         if (card.dataset.suppress) { delete card.dataset.suppress; return; }
         if (!e.target.closest("button")) edit(c.id);
       });
-      if (!listQuery) attachDrag(card, list);
+      if (!listQuery && listGroup !== "recent") attachDrag(card, list);
       return card;
     }));
   }
@@ -271,10 +332,17 @@
       const ids = [...list.querySelectorAll(".acard")].map((n) => n.dataset.id);
       // 表示中のキャラ（グループ）だけを、その枠の中で並び替える
       const visible = new Set(ids);
+      const beforeIds = data.characters.map((c) => c.id);
       const byId = new Map(data.characters.map((c) => [c.id, c]));
       let k = 0;
-      data.characters = data.characters.map((c) => (visible.has(c.id) ? byId.get(ids[k++]) : c));
-      markOrderDirty();
+      const next = data.characters.map((c) => (visible.has(c.id) ? byId.get(ids[k++]) : c));
+      const nextIds = next.map((c) => c.id);
+      if (nextIds.join("\0") !== beforeIds.join("\0")) {
+        if (!orderDirty) orderSnapshot = beforeIds;
+        data.characters = next;
+        if (orderSnapshot && nextIds.join("\0") === orderSnapshot.join("\0")) clearOrderDirty("並び順は元のままです。");
+        else markOrderDirty();
+      }
     };
     card.addEventListener("contextmenu", (e) => e.preventDefault());
     card.addEventListener("pointerdown", (e) => {
@@ -303,33 +371,88 @@
   }
 
   let orderDirty = false;
+  let orderSnapshot = null;
   function markOrderDirty() {
     orderDirty = true;
-    $("#order-save").hidden = false;
-    setStatus("#order-status", "並び順が変わっています。「並び順を保存する」を押すと反映されます。");
+    $("#order-bar").hidden = false;
+    document.body.classList.add("order-dirty");
+    setStatus("#order-status", "並び順が変わっています。下の「並び順を保存」を押すと反映されます。");
+  }
+  function clearOrderDirty(msg = "") {
+    orderDirty = false;
+    orderSnapshot = null;
+    $("#order-bar").hidden = true;
+    document.body.classList.remove("order-dirty");
+    if (msg) setStatus("#order-status", msg);
+  }
+  function renderNewImgs() {
+    const box = $("#new-imgs");
+    if (!selectedFiles.length) { box.replaceChildren(); return; }
+    box.replaceChildren(...selectedFiles.map((item, index) => {
+      const removeBtn = el("button", { class: "btn ghost img-remove", type: "button" }, "外す");
+      removeBtn.addEventListener("click", () => {
+        URL.revokeObjectURL(item.url);
+        selectedFiles.splice(index, 1);
+        renderNewImgs();
+        updateDirtyState();
+      });
+      return el("figure", { class: "new-img" },
+        el("img", { src: item.url, alt: "" }),
+        el("figcaption", {}, item.file.name),
+        removeBtn
+      );
+    }));
+  }
+  function clearSelectedFiles() {
+    selectedFiles.forEach((item) => URL.revokeObjectURL(item.url));
+    selectedFiles = [];
+    renderNewImgs();
   }
   function resetForm() {
     editingId = null; keepImages = [];
     $("#form").reset();
     setRole(""); syncTagChips();
+    clearSelectedFiles();
     $("#form-title").textContent = "③ キャラクターを追加";
     renderCurImgs(); setStatus("#status", "");
+    setFormBaseline();
+    renderList();
   }
 
   function renderCurImgs() {
     const box = $("#cur-imgs");
     if (!keepImages.length) { box.replaceChildren(el("span", { class: "note" }, "なし")); return; }
-    box.replaceChildren(...keepImages.map((it) => {
-      const cb = el("input", { type: "checkbox", checked: "" });
+    box.replaceChildren(...keepImages.map((it, index) => {
+      const cb = el("input", { type: "checkbox" });
       cb.checked = it.keep;
-      cb.addEventListener("change", () => (it.keep = cb.checked));
-      return el("figure", {}, el("img", { src: it.path, alt: "" }), el("label", {}, cb, " 残す"));
+      cb.addEventListener("change", () => { it.keep = cb.checked; renderCurImgs(); updateDirtyState(); });
+      const move = (dir) => {
+        const next = index + dir;
+        if (next < 0 || next >= keepImages.length) return;
+        [keepImages[index], keepImages[next]] = [keepImages[next], keepImages[index]];
+        renderCurImgs();
+        updateDirtyState();
+      };
+      const left = el("button", { class: "btn ghost img-move", type: "button", "aria-label": "画像を左へ" }, "◀");
+      const right = el("button", { class: "btn ghost img-move", type: "button", "aria-label": "画像を右へ" }, "▶");
+      left.disabled = index === 0;
+      right.disabled = index === keepImages.length - 1;
+      left.addEventListener("click", () => move(-1));
+      right.addEventListener("click", () => move(1));
+      return el("figure", { class: it.keep ? "" : "removed" },
+        el("img", { src: it.path, alt: "" }),
+        el("label", { class: "keep-label" }, cb, it.keep ? " 残す" : " 削除予定"),
+        el("div", { class: "img-controls" }, left, right)
+      );
     }));
   }
 
   function edit(id) {
     const c = data.characters.find((x) => x.id === id); if (!c) return;
+    if (editingId === id) { $("#form-panel").scrollIntoView({ behavior: "smooth" }); return; }
+    if (!confirmDiscard()) return;
     editingId = id;
+    markRecent(id);
     keepImages = (c.images || []).map((p) => ({ path: p, keep: true }));
     $("#f-name").value = c.name || ""; $("#f-age").value = c.age || ""; $("#f-height").value = c.height || ""; $("#f-cv").value = c.imageCv || ""; $("#f-birthday").value = c.birthday || "";
     $("#f-reading").value = c.reading || "";
@@ -350,8 +473,11 @@
     $("#f-tags").value = (c.tags || []).join(", ");
     syncTagChips();
     $("#f-files").value = "";
+    clearSelectedFiles();
     $("#form-title").textContent = "③ 「" + c.name + "」を編集";
     renderCurImgs(); setStatus("#status", "");
+    setFormBaseline();
+    renderList();
     $("#form-panel").scrollIntoView({ behavior: "smooth" });
   }
 
@@ -363,7 +489,9 @@
       next.characters = next.characters.filter((x) => x.id !== id);
       await putData(next, "キャラクターを削除: " + c.name);
       for (const p of c.images || []) await deleteFile(p);
+      try { localStorage.setItem(RECENT_KEY, JSON.stringify(getRecent().filter((x) => x !== id))); } catch {}
       renderList(); if (editingId === id) resetForm();
+      showToast("「" + c.name + "」を削除したよ");
     } catch (e) { alert(explain(e)); }
   }
 
@@ -372,7 +500,7 @@
     const btn = $("#save"); btn.disabled = true;
     try {
       const id = editingId || "c" + Date.now().toString(36);
-      const files = [...$("#f-files").files];
+      const files = selectedFiles.map((item) => item.file);
       const newPaths = [];
       for (let i = 0; i < files.length; i++) {
         setStatus("#status", `画像をアップロード中… (${i + 1}/${files.length})`);
@@ -425,19 +553,40 @@
       setStatus("#status", "保存中…");
       await putData(next, (idx >= 0 ? "キャラクターを更新: " : "キャラクターを追加: ") + entry.name);
       for (const p of removed) await deleteFile(p);
-      renderList(); resetForm();
-      setStatus("#status", "保存しました。サイトに反映されるまで1〜2分かかります。");
+      editingId = id;
+      keepImages = entry.images.map((p) => ({ path: p, keep: true }));
+      $("#f-age").value = entry.age;
+      $("#f-height").value = entry.height;
+      $("#f-files").value = "";
+      clearSelectedFiles();
+      $("#form-title").textContent = "③ 「" + entry.name + "」を編集";
+      markRecent(id);
+      renderCurImgs();
+      renderList();
+      setFormBaseline();
+      setStatus("#status", "保存しました。サイトに反映されるまで1〜2分かかります。続けて直しても大丈夫です。");
+      showToast("保存したよ！サイト反映まで1〜2分くらいだよ");
     } catch (e) {
       setStatus("#status", explain(e), true);
+      showToast("保存できなかったよ…下のエラーを見てね");
     } finally { btn.disabled = false; }
   });
 
-  $("#new-btn").addEventListener("click", resetForm);
+  function startNewChar() {
+    if (!confirmDiscard()) return;
+    resetForm();
+    $("#form-panel").scrollIntoView({ behavior: "smooth" });
+    setTimeout(() => $("#f-name").focus({ preventScroll: true }), 380);
+  }
+  $("#new-btn").addEventListener("click", startNewChar);
+  $("#new-char-top").addEventListener("click", startNewChar);
+  $("#back-list").addEventListener("click", () => $("#list-panel").scrollIntoView({ behavior: "smooth" }));
   $("#list-q").addEventListener("input", (e) => { listQuery = e.target.value.trim().toLowerCase(); renderList(); });
+  $("#list-clear").addEventListener("click", () => { $("#list-q").value = ""; listQuery = ""; renderList(); $("#list-q").focus(); });
   document.querySelectorAll(".gbtn").forEach((b) => b.addEventListener("click", () => { listGroup = b.dataset.group; renderList(); }));
   document.querySelectorAll("[data-jump]").forEach((b) => b.addEventListener("click", () => {
-    const p = document.querySelector(b.dataset.jump);
-    if (p) p.scrollIntoView({ behavior: "smooth" });
+    const panel = document.querySelector(b.dataset.jump);
+    if (panel) panel.scrollIntoView({ behavior: "smooth" });
   }));
   const toTopBtn = $("#to-top");
   if (toTopBtn) {
@@ -454,19 +603,53 @@
       }
     }, 500);
   }
+  $("#form").addEventListener("input", updateDirtyState);
+  $("#form").addEventListener("change", updateDirtyState);
+  $("#f-files").addEventListener("change", (e) => {
+    [...e.target.files].forEach((file) => {
+      const exists = selectedFiles.some((item) => item.file.name === file.name && item.file.size === file.size && item.file.lastModified === file.lastModified);
+      if (!exists) selectedFiles.push({ file, url: URL.createObjectURL(file) });
+    });
+    e.target.value = "";
+    renderNewImgs();
+    updateDirtyState();
+  });
+  $("#token-toggle").addEventListener("click", () => {
+    const input = $("#token");
+    const show = input.type === "password";
+    input.type = show ? "text" : "password";
+    $("#token-toggle").textContent = show ? "隠す" : "表示";
+    $("#token-toggle").setAttribute("aria-pressed", String(show));
+  });
+  addEventListener("beforeunload", (e) => {
+    if (isFormDirty() || orderDirty) { e.preventDefault(); e.returnValue = ""; }
+  });
+  $("#order-cancel").addEventListener("click", () => {
+    if (orderSnapshot) {
+      const byId = new Map(data.characters.map((c) => [c.id, c]));
+      const restored = orderSnapshot.map((id) => byId.get(id)).filter(Boolean);
+      const rest = data.characters.filter((c) => !orderSnapshot.includes(c.id));
+      data.characters = [...restored, ...rest];
+      renderList();
+    }
+    clearOrderDirty("並び順を元に戻しました。");
+    showToast("並び順を元に戻したよ");
+  });
   $("#order-save").addEventListener("click", async () => {
     const btn = $("#order-save"); btn.disabled = true;
     try {
       setStatus("#order-status", "保存中…");
       await putData(structuredClone(data), "並び順を変更");
-      orderDirty = false; btn.hidden = true;
-      setStatus("#order-status", "保存しました。サイトに反映されるまで1〜2分かかります。");
-    } catch (e) { setStatus("#order-status", explain(e), true); }
-    finally { btn.disabled = false; }
+      clearOrderDirty("保存しました。サイトに反映されるまで1〜2分かかります。");
+      showToast("並び順を保存したよ！");
+    } catch (e) {
+      setStatus("#order-status", explain(e), true);
+      showToast("並び順を保存できなかったよ…");
+    } finally { btn.disabled = false; }
   });
   $("#f-tags").addEventListener("input", syncTagChips);
   $("#connect").addEventListener("click", () => connect(false));
-  $("#forget").addEventListener("click", () => { store.clear(); $("#token").value = ""; setStatus("#conn-status", "保存した情報を消しました。"); });
+  $("#forget").addEventListener("click", () => { store.clear(); $("#token").value = ""; $("#conn").open = true; setStatus("#conn-status", "保存した情報を消しました。次に使うときは新しいトークンを入れてください。"); });
 
   $("#s-save").addEventListener("click", async () => {
     try {
@@ -475,6 +658,7 @@
       setStatus("#s-status", "保存中…");
       await putData(next, "サイト情報を更新");
       setStatus("#s-status", "保存しました。反映まで1〜2分かかります。");
+      showToast("サイト設定を保存したよ！");
     } catch (e) { setStatus("#s-status", explain(e), true); }
   });
 
@@ -574,6 +758,7 @@
       if (oldThumb && oldThumb !== thumb) await deleteFile(oldThumb);
       renderPlots(); resetPlotForm();
       setStatus("#p-status", "保存しました。サイトに反映されるまで1〜2分かかります。");
+      showToast("プロットを保存したよ！");
     } catch (e) {
       setStatus("#p-status", explain(e), true);
     } finally { btn.disabled = false; }

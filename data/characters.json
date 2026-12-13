@@ -773,5 +773,28 @@
       "comment": "",
       "thumb": "images/plot-pmwdgqoc5-mwdgqoc5.webp"
     }
+  ],
+  "r18Gallery": [
+    {
+      "id": "rmxlsw33n0qa8or",
+      "title": "",
+      "caption": "",
+      "image": "images/r18-rmxlsw33n0qa8or.webp",
+      "createdAt": "2026-12-13T12:09:05.921Z"
+    },
+    {
+      "id": "rmxlsw58h18u9p2",
+      "title": "",
+      "caption": "",
+      "image": "images/r18-rmxlsw58h18u9p2.webp",
+      "createdAt": "2026-12-13T12:09:08.788Z"
+    },
+    {
+      "id": "rmxlsw7g42y2kt5",
+      "title": "",
+      "caption": "",
+      "image": "images/r18-rmxlsw7g42y2kt5.webp",
+      "createdAt": "2026-12-13T12:09:11.860Z"
+    }
   ]
 }

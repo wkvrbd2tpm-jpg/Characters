@@ -869,16 +869,8 @@
         "おじさん",
         "無精ひげ"
       ],
-      "iconAdjust": {
-        "x": 0,
-        "y": 0,
-        "zoom": 150,
-        "brightness": 101,
-        "saturation": 85,
-        "warmth": 0,
-        "hue": 0
-      },
       "images": [
+        "images/cmxlw52ml-aligned-20261213.webp",
         "images/cmxlw52ml-mxlw9dkm0.webp"
       ]
     },
@@ -912,16 +904,8 @@
         "ショタ",
         "獣人"
       ],
-      "iconAdjust": {
-        "x": 0,
-        "y": 0,
-        "zoom": 100,
-        "brightness": 100,
-        "saturation": 100,
-        "warmth": 0,
-        "hue": 0
-      },
       "images": [
+        "images/cmxlwc100-aligned-20261213.webp",
         "images/cmxlwc100-mxlwc1000.webp"
       ]
     },
@@ -955,16 +939,8 @@
         "代理",
         "獣人"
       ],
-      "iconAdjust": {
-        "x": 0,
-        "y": 0,
-        "zoom": 100,
-        "brightness": 100,
-        "saturation": 100,
-        "warmth": 0,
-        "hue": 0
-      },
       "images": [
+        "images/cmxlwi5bc-aligned-20261213.webp",
         "images/cmxlwi5bc-mxlwi5bc0.webp"
       ]
     }

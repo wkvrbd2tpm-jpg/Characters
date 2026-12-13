@@ -770,6 +770,44 @@
         "images/cmwnhry0v-aligned-20261213.webp",
         "images/cmwnhry0v-mwni5b2r0.webp"
       ]
+    },
+    {
+      "id": "cmxlw52ml",
+      "name": "月無",
+      "reading": "",
+      "age": "",
+      "height": "",
+      "imageCv": "",
+      "birthday": "",
+      "role": "",
+      "summary": "",
+      "notes": "",
+      "mainPrompt": "",
+      "outfitPrompt": "",
+      "bodyPrompt": "",
+      "intro": "",
+      "plotUrls": {
+        "zeta": "",
+        "chacha": "",
+        "moox": ""
+      },
+      "plotTitles": {
+        "zeta": "",
+        "chacha": "",
+        "moox": ""
+      },
+      "showInIndex": false,
+      "tags": [],
+      "iconAdjust": {
+        "x": 0,
+        "y": 0,
+        "zoom": 100,
+        "brightness": 100,
+        "saturation": 100,
+        "warmth": 0,
+        "hue": 0
+      },
+      "images": []
     }
   ],
   "site": {

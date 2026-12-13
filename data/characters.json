@@ -334,7 +334,7 @@
       "role": "受け",
       "summary": "",
       "notes": "",
-      "mainPrompt": "boy,shota,10 years old, baby character design, 2 heads tall proportions, large head small torso,baby body, big sparkling eyes, soft skin texture,cute and pure expression,short White hair,center-parted hair.Thick eyebrows,black round eyes,large pupils,parted hair,2::Fluffy Japanese flying squirrel tail,2::Japanese flying squirrel ears,round teach,blush",
+      "mainPrompt": "boy,shota,young boy,large black eyes, soft skin texture,cute and pure expression,short White hair,center-parted hair.Thick eyebrows,black round eyes,large pupils,parted hair,2::Fluffy Japanese flying squirrel tail,2::Japanese flying squirrel ears,round teach,blush",
       "outfitPrompt": "White hoodie, sleeves covering the hands, shorts, sneakers",
       "bodyPrompt": "inverted nipples,small penis,",
       "intro": "",
@@ -350,11 +350,19 @@
       },
       "showInIndex": true,
       "tags": [
-        "プロット",
         "うちよそ",
         "獣人",
         "ショタ"
       ],
+      "iconAdjust": {
+        "x": 0,
+        "y": 0,
+        "zoom": 100,
+        "brightness": 100,
+        "saturation": 100,
+        "warmth": 0,
+        "hue": 0
+      },
       "images": [
         "images/cmwcib08a-aligned-20261213.webp",
         "images/cmwcib08a-mwcib08b0.webp"

@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;700;800&family=Zen+Kaku+Gothic+New:wght@400;700&family=DotGothic16&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261213h">
+<link rel="stylesheet" href="style.css?v=20261213i">
 </head>
 <body class="admin">
 <div class="wrap admin-wrap">
@@ -21,11 +21,11 @@
   </header>
 
   <nav class="admin-nav" id="admin-nav" aria-label="管理画面の移動" hidden>
-    <button type="button" data-jump="#list-panel">キャラ一覧</button>
-    <button type="button" data-jump="#form-panel">キャラ編集</button>
-    <button type="button" data-jump="#plots-panel">推しプロット</button>
-    <button type="button" data-jump="#r18-panel">R18ギャラリー</button>
-    <button type="button" data-jump="#site-panel">サイト設定</button>
+    <button type="button" data-page="list" aria-current="page">キャラ一覧</button>
+    <button type="button" data-page="edit" aria-current="false">キャラ編集</button>
+    <button type="button" data-page="plots" aria-current="false">推しプロット</button>
+    <button type="button" data-page="r18" aria-current="false">R18ギャラリー</button>
+    <button type="button" data-page="site" aria-current="false">サイト設定</button>
   </nav>
 
   <section class="panel">
@@ -234,7 +234,7 @@
   </section>
 
   <section class="panel" id="site-panel" hidden>
-    <details>
+    <details open>
       <summary>⑥ サイトのタイトルと紹介文を変える</summary>
       <div class="field"><label for="s-title">タイトル</label><input type="text" id="s-title"></div>
       <div class="field"><label for="s-lead">紹介文</label><textarea id="s-lead"></textarea></div>
@@ -251,7 +251,7 @@
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <script src="icon-adjust.js?v=20261213b"></script>
-<script src="admin.js?v=20261213e"></script>
+<script src="admin.js?v=20261213f"></script>
 <button id="to-top" type="button" aria-label="一番上に戻る">↑</button>
 </body>
 </html>

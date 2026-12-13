@@ -1647,3 +1647,11 @@ img.icon-img,
   .icon-adjust-layout { grid-template-columns: 1fr; }
   .icon-preview { max-width: 280px; margin-inline: auto; }
 }
+
+/* 管理画面：編集画面ごとにページを切り替える */
+.admin-nav button[aria-current="page"] {
+  background: var(--ink);
+  color: var(--bg);
+  box-shadow: 0 6px 16px rgba(31, 27, 23, .18);
+}
+body.admin:not([data-admin-page="list"]) .order-bar { display: none !important; }

@@ -21,6 +21,30 @@
     const next = [id, ...getRecent().filter((x) => x !== id)].slice(0, 12);
     try { localStorage.setItem(RECENT_KEY, JSON.stringify(next)); } catch {}
   }
+
+  const ADMIN_PAGES = { list: "#list-panel", edit: "#form-panel", plots: "#plots-panel", r18: "#r18-panel", site: "#site-panel" };
+  let adminConnected = false;
+  let adminPage = "list";
+  function pageFromHash() {
+    const page = location.hash.replace(/^#/, "");
+    return ADMIN_PAGES[page] ? page : "list";
+  }
+  function showAdminPage(page, push = true) {
+    if (!ADMIN_PAGES[page]) page = "list";
+    if (adminConnected && adminPage === "edit" && page !== "edit") saveDraftNow();
+    adminPage = page;
+    document.body.dataset.adminPage = page;
+    Object.entries(ADMIN_PAGES).forEach(([name, selector]) => {
+      const panel = $(selector);
+      if (panel) panel.hidden = !adminConnected || name !== page;
+    });
+    document.querySelectorAll("[data-page]").forEach((button) => {
+      button.setAttribute("aria-current", button.dataset.page === page ? "page" : "false");
+    });
+    if (push && location.hash !== "#" + page) history.pushState(null, "", "#" + page);
+    if (adminConnected) scrollTo({ top: 0, behavior: "auto" });
+  }
+  addEventListener("hashchange", () => { if (adminConnected) showAdminPage(pageFromHash(), false); });
   let toastTimer = null;
   function showToast(msg) {
     const t = $("#toast"); if (!t) return;
@@ -399,10 +423,11 @@
       store.set(c);
       setStatus("#conn-status", "接続しました。");
       $("#conn").open = false;
-      ["#list-panel", "#form-panel", "#site-panel", "#plots-panel", "#r18-panel"].forEach((s) => ($(s).hidden = false));
+      adminConnected = true;
       $("#admin-nav").hidden = false;
       $("#s-title").value = data.site.title || ""; $("#s-lead").value = data.site.lead || "";
-      renderList(); if (!restoreDraft()) resetForm(); renderPlots(); resetPlotForm(); renderR18(); resetR18Form();
+      renderList(); const restoredDraft = restoreDraft(); if (!restoredDraft) resetForm(); renderPlots(); resetPlotForm(); renderR18(); resetR18Form();
+      showAdminPage(restoredDraft ? "edit" : pageFromHash(), false);
       if (!silent) showToast("接続したよ！キャラ一覧を読み込んだよ");
     } catch (e) {
       $("#conn").open = true;
@@ -629,7 +654,7 @@
 
   function edit(id) {
     const c = data.characters.find((x) => x.id === id); if (!c) return;
-    if (editingId === id) { $("#form-panel").scrollIntoView({ behavior: "smooth" }); return; }
+    if (editingId === id) { showAdminPage("edit"); return; }
     if (!confirmDiscard()) return;
     editingId = id;
     markRecent(id);
@@ -661,8 +686,8 @@
     lastSelection = null;
     setFormBaseline();
     renderList();
+    showAdminPage("edit");
     saveDraftNow();
-    $("#form-panel").scrollIntoView({ behavior: "smooth" });
   }
 
   async function remove(id) {
@@ -761,19 +786,16 @@
   function startNewChar() {
     if (!confirmDiscard()) return;
     resetForm();
-    $("#form-panel").scrollIntoView({ behavior: "smooth" });
+    showAdminPage("edit");
     setTimeout(() => $("#f-name").focus({ preventScroll: true }), 380);
   }
   $("#new-btn").addEventListener("click", startNewChar);
   $("#new-char-top").addEventListener("click", startNewChar);
-  $("#back-list").addEventListener("click", () => $("#list-panel").scrollIntoView({ behavior: "smooth" }));
+  $("#back-list").addEventListener("click", () => showAdminPage("list"));
   $("#list-q").addEventListener("input", (e) => { listQuery = e.target.value.trim().toLowerCase(); renderList(); });
   $("#list-clear").addEventListener("click", () => { $("#list-q").value = ""; listQuery = ""; renderList(); $("#list-q").focus(); });
   document.querySelectorAll(".gbtn").forEach((b) => b.addEventListener("click", () => { listGroup = b.dataset.group; renderList(); }));
-  document.querySelectorAll("[data-jump]").forEach((b) => b.addEventListener("click", () => {
-    const panel = document.querySelector(b.dataset.jump);
-    if (panel) panel.scrollIntoView({ behavior: "smooth" });
-  }));
+  document.querySelectorAll("[data-page]").forEach((b) => b.addEventListener("click", () => showAdminPage(b.dataset.page)));
   const toTopBtn = $("#to-top");
   if (toTopBtn) {
     addEventListener("scroll", () => { toTopBtn.classList.toggle("show", scrollY > 400); }, { passive: true });
@@ -907,7 +929,7 @@
     $("#p-file").value = "";
     $("#plot-form-title").textContent = "「" + (p.title || "") + "」を編集";
     renderPlotThumb(); setStatus("#p-status", "");
-    $("#plots-panel").scrollIntoView({ behavior: "smooth" });
+    showAdminPage("plots");
   }
 
   async function removePlot(id) {
@@ -1049,7 +1071,7 @@
     $("#r18-form-title").textContent = "「" + (item.title || "無題") + "」を編集";
     renderR18Current();
     setStatus("#r18-status", "");
-    $("#r18-panel").scrollIntoView({ behavior: "smooth" });
+    showAdminPage("r18");
   }
 
   async function removeR18(id) {

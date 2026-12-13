@@ -288,7 +288,10 @@
     const c = cfg();
     const url = `https://api.github.com/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}/contents/${enc(path)}`
       + (opts.method && opts.method !== "GET" ? "" : `?ref=${encodeURIComponent(c.branch)}&t=${Date.now()}`);
-    const res = await fetch(url, {
+    let res;
+    for (let attempt = 0; ; attempt++) {
+      try {
+        res = await fetch(url, {
       ...opts,
       headers: {
         Accept: "application/vnd.github+json",
@@ -296,7 +299,13 @@
         "X-GitHub-Api-Version": "2022-11-28",
         ...(opts.body ? { "Content-Type": "application/json" } : {}),
       },
-    });
+        });
+        break;
+      } catch (e) {
+        if (attempt >= 2) throw e;
+        await new Promise((resolve) => setTimeout(resolve, 900 * (attempt + 1)));
+      }
+    }
     if (!res.ok) {
       let msg = res.status + "";
       try { msg = (await res.json()).message || msg; } catch {}
@@ -329,7 +338,15 @@
     data = next;
   }
   async function putImage(path, base64) {
-    await gh(path, { method: "PUT", body: JSON.stringify({ message: "画像を追加: " + path, branch: cfg().branch, content: base64 }) });
+    try {
+      await gh(path, { method: "PUT", body: JSON.stringify({ message: "画像を追加: " + path, branch: cfg().branch, content: base64 }) });
+    } catch (e) {
+      // 通信が切れて応答だけ届かなかった場合、実は保存済みのことがある
+      if (e.status === 422) {
+        try { await gh(path); return; } catch {}
+      }
+      throw e;
+    }
   }
   async function deleteFile(path) {
     try {
@@ -339,7 +356,7 @@
   }
 
   /* ---------- image resize ---------- */
-  function toWebp(file, max = 1400) {
+  function toWebp(file, max = 1400, quality = 0.84) {
     return new Promise((resolve, reject) => {
       const img = new Image();
       const url = URL.createObjectURL(file);
@@ -354,7 +371,7 @@
           const fr = new FileReader();
           fr.onload = () => resolve(fr.result.split(",")[1]);
           fr.readAsDataURL(blob);
-        }, "image/webp", 0.84);
+        }, "image/webp", quality);
       };
       img.onerror = () => reject(new Error("画像を読み込めませんでした: " + file.name));
       img.src = url;
@@ -368,6 +385,7 @@
     if (e.status === 401) return "トークンが正しくないか、期限切れです。GitHubで再発行して、新しいトークンをこの欄に直接貼ってください。";
     if (e.status === 403) return "このトークンには書き込み権限がありません(Contents を Read and write にしてください)。";
     if (e.status === 404) return "リポジトリまたはファイルが見つかりません。ユーザー名・リポジトリ名・ブランチと、トークンの対象リポジトリを確認してください。";
+    if (/load failed|failed to fetch|network/i.test(e.message || "")) return "GitHubとの通信が途中で切れました。ページを再読み込みして接続し直し、画像を1枚だけ選んで、もう一度保存してみてください。";
     return "エラー: " + e.message;
   }
 
@@ -1096,7 +1114,7 @@
         if (r18SelectedFiles.length) {
           setStatus("#r18-status", "画像をアップロード中…");
           const path = `images/r18-${editingR18Id}-${Date.now().toString(36)}.webp`;
-          await putImage(path, await toWebp(r18SelectedFiles[0].file, 1800));
+          await putImage(path, await toWebp(r18SelectedFiles[0].file, 1600, 0.8));
           oldImage = image;
           image = path;
         }
@@ -1106,7 +1124,7 @@
           setStatus("#r18-status", `画像をアップロード中… (${i + 1}/${r18SelectedFiles.length})`);
           const id = "r" + Date.now().toString(36) + i.toString(36) + Math.random().toString(36).slice(2, 7);
           const path = `images/r18-${id}.webp`;
-          await putImage(path, await toWebp(r18SelectedFiles[i].file, 1800));
+          await putImage(path, await toWebp(r18SelectedFiles[i].file, 1600, 0.8));
           next.r18Gallery.push({ id, title, caption, image: path, createdAt: new Date().toISOString() });
         }
       }

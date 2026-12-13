@@ -104,6 +104,7 @@
   function mineCard(item, idx) {
     const { c, link } = item;
     const mainImg = c.images?.[0] ? el("img", { src: c.images[0], alt: c.name, loading: "lazy" }) : null;
+    if (mainImg) window.IconAdjust?.apply(mainImg, c);
     const fallback = el("div", { class: "plot-thumb-fallback" }, c.name || "");
     const frame = el("div", { class: "exhibit-frame" },
       el("span", { class: "exhibit-no" }, exhibitNo(idx)),
@@ -141,6 +142,7 @@
         if (mainImg) {
           mainImg.src = thumb;
           mainImg.alt = (manualTitle || link.label + "のプロット") + "のサムネイル";
+          window.IconAdjust?.clear(mainImg);
           mainImg.classList.add("link-thumb");
         } else {
           const img = el("img", { src: thumb, alt: link.label + "のプロットのサムネイル", loading: "lazy", class: "link-thumb" });

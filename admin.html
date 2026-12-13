@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;700;800&family=Zen+Kaku+Gothic+New:wght@400;700&family=DotGothic16&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261213g">
+<link rel="stylesheet" href="style.css?v=20261213h">
 </head>
 <body class="admin">
 <div class="wrap admin-wrap">
@@ -145,6 +145,24 @@
         <p class="note">選んだ画像は保存前にここで確認できます。間違えたら「外す」を押してください。</p>
       </div>
 
+      <div class="field icon-adjust-field">
+        <span class="lbl">図鑑アイコンの見え方（顔中心・胸上くらい、背景はクリーム系）</span>
+        <div class="icon-adjust-layout">
+          <div class="icon-preview icon-frame" id="icon-preview"><span class="icon-preview-empty">画像を選ぶと<br>ここで確認できます</span></div>
+          <div class="icon-sliders">
+            <label>横位置 <input type="range" id="f-icon-x" min="-35" max="35" step="1"><output id="o-icon-x"></output></label>
+            <label>縦位置 <input type="range" id="f-icon-y" min="-60" max="25" step="1"><output id="o-icon-y"></output></label>
+            <label>大きさ <input type="range" id="f-icon-zoom" min="65" max="150" step="1"><output id="o-icon-zoom"></output></label>
+            <label>明るさ <input type="range" id="f-icon-brightness" min="75" max="125" step="1"><output id="o-icon-brightness"></output></label>
+            <label>彩度 <input type="range" id="f-icon-saturation" min="35" max="140" step="1"><output id="o-icon-saturation"></output></label>
+            <label>暖かさ <input type="range" id="f-icon-warmth" min="0" max="65" step="1"><output id="o-icon-warmth"></output></label>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn ghost" type="button" id="icon-reset">標準に戻す</button>
+        </div>
+        <p class="note">元画像は変わりません。図鑑と管理画面の一覧アイコンだけ、顔の位置・大きさ・色味を揃えて表示します。</p>
+      </div>
       <div class="actions savebar">
         <span class="dirty-state" id="dirty-state" role="status">新規追加</span>
         <button class="btn" type="submit" id="save">保存して公開</button>
@@ -232,7 +250,8 @@
   <button class="btn" id="order-save" type="button">並び順を保存</button>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
-<script src="admin.js?v=20261213c"></script>
+<script src="icon-adjust.js?v=20261213a"></script>
+<script src="admin.js?v=20261213d"></script>
 <button id="to-top" type="button" aria-label="一番上に戻る">↑</button>
 </body>
 </html>

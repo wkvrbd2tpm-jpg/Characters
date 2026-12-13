@@ -1553,3 +1553,97 @@ body.admin .list { align-items: start; }
   object-fit: contain;
   object-position: center;
 }
+
+/* 図鑑アイコン：顔中心・胸上・クリーム系に表示を揃える */
+.icon-frame {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: linear-gradient(160deg, #fff8ea 0%, #f7ead6 58%, #efdcbd 100%);
+}
+.icon-frame::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: rgba(247, 234, 214, .34);
+  mix-blend-mode: soft-light;
+}
+.card .thumb.icon-frame,
+.acard-thumb.icon-frame,
+.exhibit-img.icon-frame,
+.icon-preview.icon-frame {
+  background: linear-gradient(160deg, #fff8ea 0%, #f7ead6 58%, #efdcbd 100%);
+}
+img.icon-img,
+.card .thumb img.icon-img,
+.acard-thumb img.icon-img,
+.exhibit-img.tall img.icon-img,
+.icon-preview img.icon-img {
+  position: absolute;
+  left: calc(50% + var(--icon-x, 0%));
+  top: var(--icon-y, 0%);
+  width: calc(var(--icon-zoom, .92) * 100%);
+  height: auto;
+  max-width: none;
+  object-fit: initial;
+  object-position: initial;
+  transform: translateX(-50%);
+  transform-origin: center top;
+  filter:
+    brightness(var(--icon-brightness, 1.02))
+    saturate(var(--icon-saturation, .88))
+    sepia(var(--icon-warmth, .18))
+    hue-rotate(var(--icon-hue, 0deg));
+  transition: transform .45s ease, filter .25s ease;
+}
+.card:hover .thumb img.icon-img {
+  transform: translateX(-50%) scale(1.035);
+}
+.acard-thumb {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  background: linear-gradient(160deg, #fff8ea, #f7ead6 58%, #efdcbd);
+}
+.acard-thumb img { pointer-events: none; -webkit-user-drag: none; }
+.icon-adjust-layout {
+  display: grid;
+  grid-template-columns: minmax(150px, 220px) 1fr;
+  gap: 18px;
+  align-items: start;
+  margin-top: 10px;
+}
+.icon-preview {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border: 1px solid var(--gold-line);
+  border-radius: 14px;
+  box-shadow: inset 0 0 0 5px rgba(255, 255, 255, .28), 0 10px 24px rgba(60, 42, 18, .12);
+}
+.icon-preview-empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  color: var(--muted);
+  line-height: 1.8;
+  padding: 16px;
+}
+.icon-sliders { display: grid; gap: 12px; }
+.icon-sliders label {
+  display: grid;
+  grid-template-columns: 64px 1fr 44px;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+}
+.icon-sliders input[type="range"] { width: 100%; min-height: 36px; }
+.icon-sliders output { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+@media (max-width: 620px) {
+  .icon-adjust-layout { grid-template-columns: 1fr; }
+  .icon-preview { max-width: 280px; margin-inline: auto; }
+}

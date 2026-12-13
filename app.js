@@ -215,7 +215,7 @@
           type: "button", onclick: () => open(c.id),
         },
           el("div", { class: "thumb" },
-            c.images?.[0] ? el("img", { src: c.images[0], alt: c.name, loading: "lazy" }) : null),
+            c.images?.[0] ? (() => { const img = el("img", { src: c.images[0], alt: c.name, loading: "lazy" }); window.IconAdjust?.apply(img, c); return img; })() : null),
           el("div", { class: "meta" },
             el("div", { class: "name" }, nameWithRuby(c)),
             marks.length ? el("div", { class: "marks" }, marks) : null

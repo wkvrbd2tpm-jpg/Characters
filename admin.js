@@ -29,7 +29,47 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => { t.classList.remove("show"); setTimeout(() => { t.hidden = true; }, 220); }, 3400);
   }
-  const FORM_IDS = ["f-name","f-age","f-height","f-cv","f-birthday","f-reading","f-summary","f-notes","f-intro","f-plot-zeta","f-ptitle-zeta","f-plot-chacha","f-ptitle-chacha","f-plot-moox","f-ptitle-moox","f-show-index","f-main-prompt","f-outfit-prompt","f-body-prompt","f-tags"];
+  const FORM_IDS = ["f-name","f-age","f-height","f-cv","f-birthday","f-reading","f-summary","f-notes","f-intro","f-plot-zeta","f-ptitle-zeta","f-plot-chacha","f-ptitle-chacha","f-plot-moox","f-ptitle-moox","f-show-index","f-main-prompt","f-outfit-prompt","f-body-prompt","f-tags","f-icon-x","f-icon-y","f-icon-zoom","f-icon-brightness","f-icon-saturation","f-icon-warmth"];
+  let iconHue = 0;
+  const ICON_FIELDS = [["x", "f-icon-x", "o-icon-x"], ["y", "f-icon-y", "o-icon-y"], ["zoom", "f-icon-zoom", "o-icon-zoom"], ["brightness", "f-icon-brightness", "o-icon-brightness"], ["saturation", "f-icon-saturation", "o-icon-saturation"], ["warmth", "f-icon-warmth", "o-icon-warmth"]];
+  function readIconAdjust() {
+    const values = { hue: iconHue };
+    ICON_FIELDS.forEach(([key, id]) => { values[key] = Number(document.getElementById(id)?.value); });
+    return window.IconAdjust ? window.IconAdjust.normalize(values, editingId) : values;
+  }
+  function setIconAdjustForm(adjust) {
+    const a = window.IconAdjust ? window.IconAdjust.normalize(adjust, editingId) : adjust;
+    iconHue = a.hue || 0;
+    ICON_FIELDS.forEach(([key, id, outputId]) => {
+      const input = document.getElementById(id);
+      const output = document.getElementById(outputId);
+      if (input) input.value = a[key];
+      if (output) output.textContent = a[key];
+    });
+    updateIconPreview();
+  }
+  function updateIconPreview() {
+    const box = document.getElementById("icon-preview");
+    if (!box) return;
+    const kept = keepImages.find((x) => x.keep);
+    const src = kept?.path || selectedFiles[0]?.url || "";
+    if (!src) {
+      box.replaceChildren(el("span", { class: "icon-preview-empty" }, "画像を選ぶと", el("br"), "ここで確認できます"));
+      return;
+    }
+    let img = box.querySelector("img");
+    if (!img || img.dataset.src !== src) {
+      img = el("img", { src, alt: "" });
+      img.dataset.src = src;
+      box.replaceChildren(img);
+    }
+    if (window.IconAdjust) window.IconAdjust.apply(img, readIconAdjust(), editingId);
+    ICON_FIELDS.forEach(([key, id, outputId]) => {
+      const input = document.getElementById(id);
+      const output = document.getElementById(outputId);
+      if (input && output) output.textContent = input.value;
+    });
+  }
   function currentFormValues() {
     const values = {};
     FORM_IDS.forEach((id) => { const n = document.getElementById(id); values[id] = n ? (n.type === "checkbox" ? n.checked : n.value) : ""; });
@@ -109,10 +149,13 @@
     });
     setRole(d.role || "");
     syncTagChips();
+    iconHue = window.IconAdjust ? window.IconAdjust.normalize(character || {}, editingId).hue : 0;
     $("#f-files").value = "";
     clearSelectedFiles();
     $("#form-title").textContent = character ? "③ 「" + character.name + "」を編集" : "③ キャラクターを追加";
     renderCurImgs();
+    if (d.values["f-icon-x"] == null) setIconAdjustForm(character || (window.IconAdjust ? window.IconAdjust.BASE : {}));
+    else updateIconPreview();
     formBaseline = d.baseline || "";
     lastFieldId = d.lastFieldId || "";
     lastSelection = Array.isArray(d.lastSelection) ? d.lastSelection : null;
@@ -389,7 +432,7 @@
     list.replaceChildren(...items.map((c) => {
       const badge = editingId === c.id ? "編集中" : recentSet.has(c.id) ? "最近開いた" : "";
       const card = el("div", { class: "acard" + (editingId === c.id ? " editing" : "") },
-        c.images?.[0] ? el("img", { src: c.images[0], alt: "", loading: "lazy", draggable: "false" }) : el("div", { class: "aimg-empty" }),
+        c.images?.[0] ? el("div", { class: "acard-thumb" }, el("img", { src: c.images[0], alt: "", loading: "lazy", draggable: "false" })) : el("div", { class: "aimg-empty" }),
         badge ? el("div", { class: "abadge" }, badge) : null,
         el("div", { class: "aname" }, c.name || "（名前なし）"),
         el("div", { class: "atags" }, (c.tags || []).slice(0, 3).join(" / ")),
@@ -399,6 +442,8 @@
           el("button", { class: "btn danger delete-btn", type: "button", onclick: () => remove(c.id) }, "削除")
         )
       );
+      const iconImg = card.querySelector(".acard-thumb img");
+      if (iconImg && window.IconAdjust) window.IconAdjust.apply(iconImg, c);
       card.dataset.id = c.id;
       card.addEventListener("click", (e) => {
         if (card.dataset.suppress) { delete card.dataset.suppress; return; }
@@ -500,7 +545,7 @@
   }
   function renderNewImgs() {
     const box = $("#new-imgs");
-    if (!selectedFiles.length) { box.replaceChildren(); return; }
+    if (!selectedFiles.length) { box.replaceChildren(); updateIconPreview(); return; }
     box.replaceChildren(...selectedFiles.map((item, index) => {
       const removeBtn = el("button", { class: "btn ghost img-remove", type: "button" }, "外す");
       removeBtn.addEventListener("click", () => {
@@ -515,6 +560,7 @@
         removeBtn
       );
     }));
+    updateIconPreview();
   }
   function clearSelectedFiles() {
     selectedFiles.forEach((item) => URL.revokeObjectURL(item.url));
@@ -525,6 +571,7 @@
     clearDraft();
     editingId = null; keepImages = [];
     $("#form").reset();
+    setIconAdjustForm(window.IconAdjust ? window.IconAdjust.BASE : {});
     setRole(""); syncTagChips();
     clearSelectedFiles();
     $("#form-title").textContent = "③ キャラクターを追加";
@@ -559,6 +606,7 @@
         el("div", { class: "img-controls" }, left, right)
       );
     }));
+    updateIconPreview();
   }
 
   function edit(id) {
@@ -586,10 +634,11 @@
     $("#f-show-index").checked = !!c.showInIndex;
     $("#f-tags").value = (c.tags || []).join(", ");
     syncTagChips();
+    setIconAdjustForm(c);
     $("#f-files").value = "";
     clearSelectedFiles();
     $("#form-title").textContent = "③ 「" + c.name + "」を編集";
-    renderCurImgs(); setStatus("#status", "");
+    renderCurImgs(); updateIconPreview(); setStatus("#status", "");
     lastFieldId = "";
     lastSelection = null;
     setFormBaseline();
@@ -662,6 +711,7 @@
         },
         showInIndex: $("#f-show-index").checked,
         tags: $("#f-tags").value.split(/[,、]/).map((t) => t.trim()).filter(Boolean),
+        iconAdjust: readIconAdjust(),
         images: [...kept, ...newPaths],
       };
       const next = structuredClone(data);
@@ -721,7 +771,8 @@
       }
     }, 500);
   }
-  $("#form").addEventListener("input", (e) => { rememberField(e.target); updateDirtyState(); });
+  $("#form").addEventListener("input", (e) => { rememberField(e.target); if (e.target.id?.startsWith("f-icon-")) updateIconPreview(); updateDirtyState(); });
+  $("#icon-reset").addEventListener("click", () => { setIconAdjustForm(window.IconAdjust ? window.IconAdjust.BASE : {}); updateDirtyState(); });
   $("#form").addEventListener("change", (e) => { rememberField(e.target); updateDirtyState(); });
   $("#form").addEventListener("focusin", (e) => { rememberField(e.target); scheduleDraftSave(); });
   $("#form").addEventListener("keyup", (e) => { rememberField(e.target); scheduleDraftSave(); });

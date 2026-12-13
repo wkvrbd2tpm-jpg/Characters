@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;700;800&family=Zen+Kaku+Gothic+New:wght@400;700&family=DotGothic16&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261213e">
+<link rel="stylesheet" href="style.css?v=20261213g">
 </head>
 <body class="admin">
 <div class="wrap admin-wrap">
@@ -17,13 +17,14 @@
     <p class="admin-eyebrow">SUZUKI NO OKIMONO · ADMIN</p>
     <h1>キャラクター管理</h1>
     <p class="note">キャラクターの追加・編集・削除ができます。保存するとGitHubに反映され、1〜2分ほどでサイトに表示されます。</p>
-    <p class="admin-head-actions"><a class="btn ghost" href="index.html">サイトを見る</a><a class="btn ghost" href="plots.html">推しプロット紹介を見る</a></p>
+    <p class="admin-head-actions"><a class="btn ghost" href="index.html">サイトを見る</a><a class="btn ghost" href="plots.html">推しプロット紹介を見る</a><a class="btn ghost" href="r18.html">R18ギャラリーを見る</a></p>
   </header>
 
   <nav class="admin-nav" id="admin-nav" aria-label="管理画面の移動" hidden>
     <button type="button" data-jump="#list-panel">キャラ一覧</button>
     <button type="button" data-jump="#form-panel">キャラ編集</button>
     <button type="button" data-jump="#plots-panel">推しプロット</button>
+    <button type="button" data-jump="#r18-panel">R18ギャラリー</button>
     <button type="button" data-jump="#site-panel">サイト設定</button>
   </nav>
 
@@ -188,9 +189,35 @@
     </form>
   </section>
 
+  <section class="panel" id="r18-panel" hidden>
+    <h2>⑤ R18ギャラリー</h2>
+    <p class="note">成人確認と合言葉を通った人だけが見られる専用ギャラリーです。画像は複数まとめて追加できます。 <a href="r18.html">ページを見る</a></p>
+    <div class="r18-admin-list" id="r18-admin-list"></div>
+    <h3 id="r18-form-title">画像を追加</h3>
+    <form id="r18-form">
+      <div class="field"><label for="r18-title">タイトル（任意）</label><input type="text" id="r18-title" placeholder="例：○○と△△"></div>
+      <div class="field"><label for="r18-caption">説明（任意）</label><textarea id="r18-caption" placeholder="キャラ名や場面のメモ"></textarea></div>
+      <div class="field">
+        <span class="lbl">いまの画像</span>
+        <div class="imgs" id="r18-cur-img"></div>
+      </div>
+      <div class="field">
+        <label for="r18-files">画像を選ぶ（新規は複数可）</label>
+        <input type="file" id="r18-files" accept="image/*" multiple>
+        <div class="imgs new-imgs" id="r18-new-imgs"></div>
+        <p class="note">複数選ぶと、同じタイトル・説明で1枚ずつ登録されます。編集のときは1枚だけ選ぶと画像を差し替えます。</p>
+      </div>
+      <div class="actions savebar">
+        <button class="btn" type="submit" id="r18-save">保存して公開</button>
+        <button class="btn ghost" type="button" id="r18-new">新規追加に戻す</button>
+      </div>
+      <div class="status" id="r18-status" role="status"></div>
+    </form>
+  </section>
+
   <section class="panel" id="site-panel" hidden>
     <details>
-      <summary>⑤ サイトのタイトルと紹介文を変える</summary>
+      <summary>⑥ サイトのタイトルと紹介文を変える</summary>
       <div class="field"><label for="s-title">タイトル</label><input type="text" id="s-title"></div>
       <div class="field"><label for="s-lead">紹介文</label><textarea id="s-lead"></textarea></div>
       <div class="actions"><button class="btn" id="s-save" type="button">保存</button></div>
@@ -205,7 +232,7 @@
   <button class="btn" id="order-save" type="button">並び順を保存</button>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
-<script src="admin.js?v=20261213b"></script>
+<script src="admin.js?v=20261213c"></script>
 <button id="to-top" type="button" aria-label="一番上に戻る">↑</button>
 </body>
 </html>

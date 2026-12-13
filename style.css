@@ -1429,3 +1429,127 @@ body.admin .list { align-items: start; }
   object-position: center;
   background: var(--line);
 }
+
+/* R18ギャラリー */
+.r18-hero h1 { white-space: nowrap; }
+.r18-main { padding-bottom: 56px; }
+.r18-gate {
+  max-width: 560px;
+  margin: 28px auto;
+  padding: clamp(26px, 6vw, 44px);
+  text-align: center;
+  background: var(--surface);
+  border: 1px solid var(--gold-line);
+  outline: 4px double color-mix(in srgb, var(--gold) 45%, transparent);
+  outline-offset: -12px;
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+}
+.r18-badge {
+  display: inline-grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: #8f2432;
+  color: #fff;
+  font-family: var(--serif);
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: .04em;
+  box-shadow: 0 8px 20px rgba(143, 36, 50, .28);
+}
+.r18-gate h2 { font-family: var(--serif); font-size: clamp(1.55rem, 6vw, 2.1rem); margin: 18px 0 10px; }
+.r18-gate p { line-height: 1.9; }
+.r18-gate-actions { display: grid; gap: 12px; margin-top: 24px; }
+.r18-gate-actions .btn { min-height: 54px; display: grid; place-items: center; text-decoration: none; font-size: 1.05rem; }
+.r18-enter { background: #8f2432; border-color: #8f2432; }
+.r18-pass-form { display: grid; gap: 12px; margin-top: 22px; text-align: left; }
+.r18-pass-form label { font-weight: 700; }
+.r18-pass-form input { min-height: 54px; font-size: 1.1rem; text-align: center; }
+.r18-pass-form .btn { min-height: 54px; font-size: 1.05rem; }
+.r18-gallery-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 24px; }
+.r18-gallery-head h2 { font-family: var(--serif); margin: 0; }
+.r18-count { color: var(--muted); }
+.r18-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+@media (min-width: 760px) { .r18-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; } }
+.r18-card {
+  appearance: none;
+  border: 1px solid var(--gold-line);
+  background: var(--surface);
+  color: inherit;
+  padding: 8px 8px 12px;
+  border-radius: 6px;
+  box-shadow: 0 10px 24px rgba(60, 42, 18, .12);
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
+}
+.r18-card-img { display: block; aspect-ratio: 1 / 1; overflow: hidden; background: var(--line); }
+.r18-card-img img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; transition: transform .35s ease; }
+.r18-card:hover .r18-card-img img { transform: scale(1.035); }
+.r18-card-title { display: block; font-family: var(--serif); font-weight: 800; margin-top: 10px; overflow-wrap: anywhere; }
+.r18-card-caption { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: var(--muted); font-size: .88rem; line-height: 1.6; margin-top: 3px; }
+.r18-empty { text-align: center; padding: 44px 16px; color: var(--muted); }
+.r18-dialog { width: min(94vw, 920px); max-height: 94dvh; padding: 0; border: 1px solid var(--gold-line); border-radius: 10px; background: var(--surface); }
+.r18-dialog::backdrop { background: rgba(24, 16, 10, .78); backdrop-filter: blur(3px); }
+.r18-viewer { margin: 0; max-height: 94dvh; overflow: auto; }
+.r18-viewer img { display: block; width: 100%; max-height: calc(94dvh - 170px); object-fit: contain; background: #17120e; }
+.r18-viewer figcaption { padding: 16px 20px 20px; text-align: center; }
+.r18-viewer h2 { font-family: var(--serif); margin: 0 0 6px; }
+.r18-viewer p { white-space: pre-wrap; line-height: 1.8; }
+.r18-viewer-nav { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 14px; }
+.r18-admin-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 14px 0 22px; }
+@media (min-width: 760px) { .r18-admin-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.r18-admin-card { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #fff; }
+.r18-admin-card img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; object-position: top center; display: block; background: var(--line); }
+.r18-admin-card .r18-admin-meta { padding: 10px; }
+.r18-admin-card strong { display: block; overflow-wrap: anywhere; }
+.r18-admin-card small { display: block; color: var(--muted); margin-top: 3px; overflow-wrap: anywhere; }
+.r18-admin-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 10px; }
+.r18-admin-actions .btn { min-height: 42px; padding-inline: 8px; }
+.r18-admin-order { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
+
+/* R18ギャラリーは元画像の比率のまま、切り取らずに表示 */
+.r18-grid {
+  display: block;
+  columns: 2;
+  column-gap: 14px;
+}
+@media (min-width: 760px) {
+  .r18-grid { columns: 3; column-gap: 20px; }
+}
+.r18-card {
+  display: block;
+  width: 100%;
+  margin: 0 0 14px;
+  break-inside: avoid;
+}
+@media (min-width: 760px) { .r18-card { margin-bottom: 20px; } }
+.r18-card-img {
+  aspect-ratio: auto;
+  overflow: visible;
+  background: transparent;
+}
+.r18-card-img img {
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  object-position: center;
+}
+.r18-admin-list {
+  display: block;
+  columns: 2;
+  column-gap: 12px;
+}
+@media (min-width: 760px) { .r18-admin-list { columns: 3; } }
+.r18-admin-card {
+  margin: 0 0 12px;
+  break-inside: avoid;
+}
+.r18-admin-card img {
+  aspect-ratio: auto;
+  height: auto;
+  object-fit: contain;
+  object-position: center;
+}

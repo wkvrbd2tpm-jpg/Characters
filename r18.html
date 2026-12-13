@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="theme-color" content="#fdf6ef">
+<title>R18ギャラリー | 鈴木のおきもの</title>
+<meta name="description" content="18歳以上の方のみ閲覧できるギャラリー">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;700;800&family=Zen+Kaku+Gothic+New:wght@400;700&family=DotGothic16&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=20261213g">
+</head>
+<body class="r18-page">
+<header class="hero hero-sub r18-hero">
+  <div class="wrap">
+    <p class="back-line"><a class="back-link" href="index.html">← キャラクター一覧に戻る</a></p>
+    <h1>R18ギャラリー</h1>
+    <p>18歳以上の方のみ閲覧できます。</p>
+    <div class="hero-rule" aria-hidden="true"><span></span></div>
+  </div>
+</header>
+
+<main class="wrap r18-main">
+  <section class="r18-gate" id="age-gate" aria-labelledby="age-title">
+    <span class="r18-badge">18+</span>
+    <h2 id="age-title">成人確認</h2>
+    <p>このページには、18歳未満の方には適さない内容が含まれます。<br>あなたは18歳以上ですか？</p>
+    <div class="r18-gate-actions">
+      <button class="btn r18-enter" id="age-yes" type="button">18歳以上です</button>
+      <a class="btn ghost" href="index.html">18歳未満です</a>
+    </div>
+  </section>
+
+  <section class="r18-gate" id="pass-gate" aria-labelledby="pass-title" hidden>
+    <span class="r18-badge">18+</span>
+    <h2 id="pass-title">合言葉を入れてね</h2>
+    <p>合言葉を知っている方だけ入室できます。</p>
+    <form id="pass-form" class="r18-pass-form">
+      <label for="passphrase">合言葉</label>
+      <input id="passphrase" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" required>
+      <button class="btn r18-enter" type="submit">入室する</button>
+      <p class="status" id="pass-status" role="status"></p>
+    </form>
+    <p><a href="index.html">キャラクター一覧に戻る</a></p>
+  </section>
+
+  <section id="r18-gallery" hidden aria-labelledby="gallery-title">
+    <div class="r18-gallery-head">
+      <h2 id="gallery-title">ギャラリー</h2>
+      <button class="btn ghost" id="r18-lock" type="button">鍵をかけて戻る</button>
+    </div>
+    <p class="r18-count" id="r18-count" role="status"></p>
+    <div class="r18-grid" id="r18-grid"></div>
+    <p class="r18-empty" id="r18-empty" hidden>まだ画像が登録されていません。</p>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot-in">
+    <div>無断転載・無断使用はご遠慮ください。</div>
+  </div>
+</footer>
+
+<dialog id="r18-dialog" class="r18-dialog" aria-label="画像詳細">
+  <button class="close" id="r18-close" aria-label="閉じる">×</button>
+  <figure class="r18-viewer">
+    <img id="r18-viewer-img" alt="">
+    <figcaption>
+      <h2 id="r18-viewer-title"></h2>
+      <p id="r18-viewer-caption"></p>
+      <div class="r18-viewer-nav">
+        <button class="btn ghost" id="r18-prev" type="button">◀ 前へ</button>
+        <span id="r18-viewer-count"></span>
+        <button class="btn ghost" id="r18-next" type="button">次へ ▶</button>
+      </div>
+    </figcaption>
+  </figure>
+</dialog>
+
+<script src="r18.js?v=20261213a"></script>
+</body>
+</html>

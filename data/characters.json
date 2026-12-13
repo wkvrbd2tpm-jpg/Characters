@@ -857,6 +857,49 @@
       "images": [
         "images/cmxlwc100-mxlwc1000.webp"
       ]
+    },
+    {
+      "id": "cmxlwi5bc",
+      "name": "堂田 鈴",
+      "reading": "どうだ りん",
+      "age": "",
+      "height": "",
+      "imageCv": "",
+      "birthday": "",
+      "role": "",
+      "summary": "",
+      "notes": "",
+      "mainPrompt": "boy,middle-aged man,doberman ears,doberman tail,dark skin,Muscular,large pectorals,black long hair,swept back hair,low slim ponytail,hair orange ribbon,Thick eyebrows,tareme,narrow eyes,long bangs,hair over eyes,empty black eyes,sannpaku,fang,blush,Stubble,",
+      "outfitPrompt": "orange dress shirt,black pants,Rolling up one's sleeves,arm hair,chest hair,narrow waist,",
+      "bodyPrompt": "",
+      "intro": "",
+      "plotUrls": {
+        "zeta": "",
+        "chacha": "",
+        "moox": ""
+      },
+      "plotTitles": {
+        "zeta": "",
+        "chacha": "",
+        "moox": ""
+      },
+      "showInIndex": false,
+      "tags": [
+        "代理",
+        "獣人"
+      ],
+      "iconAdjust": {
+        "x": 0,
+        "y": 0,
+        "zoom": 100,
+        "brightness": 100,
+        "saturation": 100,
+        "warmth": 0,
+        "hue": 0
+      },
+      "images": [
+        "images/cmxlwi5bc-mxlwi5bc0.webp"
+      ]
     }
   ],
   "site": {

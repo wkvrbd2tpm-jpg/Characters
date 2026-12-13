@@ -447,16 +447,31 @@
       "bodyPrompt": "",
       "intro": "",
       "plotUrls": {
-        "zeta": "https://zeta-ai.io/ja/plots/881538e2-d592-4f6e-b2c3-a8407aa9f4f8/profile?share_id=v49wum494",
+        "zeta": "https://zeta-ai.io/ja/plots/4f648d04-6395-4042-8651-de4d50120e63/profile?share_id=abj22952j",
         "chacha": "",
         "moox": ""
       },
+      "plotTitles": {
+        "zeta": "",
+        "chacha": "",
+        "moox": ""
+      },
+      "showInIndex": true,
       "tags": [
         "プロット",
         "おじさん",
         "無精ひげ",
         "上司"
       ],
+      "iconAdjust": {
+        "x": 0,
+        "y": 0,
+        "zoom": 100,
+        "brightness": 100,
+        "saturation": 100,
+        "warmth": 0,
+        "hue": 0
+      },
       "images": [
         "images/cmwcjlict-aligned-20261213.webp",
         "images/cmwcjlict-mwcjlict0.webp"
